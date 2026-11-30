@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Title for the application. [CHAR LIMIT=12] -->
-    <string name="app_name">sense of silence</string>
+    <string name="app_name">відчуття.тиші (sense.of.silence)</string>
 
     <!-- band names [CHAR LIMIT=20] -->
     <string name="band_zigmund_afraid" translatable="false">Zigmund Afraid</string>
@@ -12,8 +12,8 @@
     <string name="album_sense_of_silence" tools:keep="@string/album_sense_of_silence">Відчуття.Тиші LP (Sense.of.Silence LP)</string>
 
     <!-- home-screen widget -->
-    <string name="widget_name">sense of silence music</string>
-    <string name="widget_description">Quickly open sense of silence albums</string>
+    <string name="widget_name">відчуття.тиші (sense.of.silence) music</string>
+    <string name="widget_description">Quickly open відчуття.тиші (sense.of.silence) albums</string>
     <string name="widget_eyebrow">ВІДЧУТТЯ.ТИШІ (SENSE.OF.SILENCE)</string>
     <string name="widget_title">Choose a record for this moment</string>
     <string name="pin_widget">Pin widget</string>
@@ -98,8 +98,8 @@
     <string name="audio_abroad_rmx" translatable="false">https://dl.dropboxusercontent.com/s/1a1ie7j56t0bp77/zigmund_afraid_abroad_retroflex_encoded.mp3?dl=1</string>
     <string name="audio_pleasure_was_mine" translatable="false">https://dl.dropboxusercontent.com/s/5960o0g06ejai9m/zigmund_afraid_pleasure_was_mine.mp3?dl=1</string>
 
-    <string name="default_notification_channel_id">Notifications from \"sense of silence\".</string>
-    <string name="default_notification_channel_name"><![CDATA[Notifications from \"sense of silence & Zigmund Afraid\"]]></string>
+    <string name="default_notification_channel_id">Notifications from \"відчуття.тиші (sense.of.silence)\".</string>
+    <string name="default_notification_channel_name"><![CDATA[Notifications from \"відчуття.тиші (sense.of.silence) & Zigmund Afraid\"]]></string>
 
     <string name="language">Language</string>
     <string name="choose_language">Choose language</string>
