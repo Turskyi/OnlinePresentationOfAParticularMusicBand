@@ -331,7 +331,8 @@ public abstract class SongsDatabase extends RoomDatabase {
             } else if (songName.equals(context.getString(R.string.song_name_fear_again))) {
                 lyricsResourceId = R.string.lyrics_fear_again;
                 sourceUrl = "https://www.pisni.org.ua/songs/6213195.html";
-            } else if (songName.equals(context.getString(R.string.song_name_zombi))) {
+            } else if (songName.equals(context.getString(R.string.song_name_zombi))
+                    || songName.equals(context.getString(R.string.song_name_zombi_album))) {
                 lyricsResourceId = R.string.lyrics_zombi;
                 sourceUrl = "https://www.pisni.org.ua/songs/8347676.html";
             } else if (songName.equals(context.getString(R.string.song_name_in_the_spring))) {

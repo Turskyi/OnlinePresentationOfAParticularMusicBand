@@ -38,6 +38,16 @@ public class Song implements Serializable {
     private final String author;
     private final String sourceUrl;
 
+    public Song(String nameOfTheBand,
+                String album,
+                String songName,
+                int imageResourceId,
+                String imageResource,
+                String audioLink
+    ) {
+        this(nameOfTheBand, album, songName, imageResourceId, imageResource, audioLink, null, null, null);
+    }
+
     /**
      * Create a new Song object.
      *
@@ -117,10 +127,12 @@ public class Song implements Serializable {
         return lyrics;
     }
 
+    @SuppressWarnings("unused")
     public String getAuthor() {
         return author;
     }
 
+    @SuppressWarnings("unused")
     public String getSourceUrl() {
         return sourceUrl;
     }
