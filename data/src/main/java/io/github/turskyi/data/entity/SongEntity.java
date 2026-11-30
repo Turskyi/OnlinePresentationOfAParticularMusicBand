@@ -20,6 +20,9 @@ public class SongEntity {
     public static final String COLUMN_IMAGE_RES_ID = "image_resource_id";
     public static final String COLUMN_IMAGE_RES = "image_resource";
     public static final String COLUMN_AUDIO_LINK = "audio_link";
+    public static final String COLUMN_LYRICS = "lyrics";
+    public static final String COLUMN_AUTHOR = "author";
+    public static final String COLUMN_SOURCE_URL = "source_url";
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = COLUMN_ID)
     private int id = 0;
@@ -50,6 +53,12 @@ public class SongEntity {
      */
     @ColumnInfo(name = COLUMN_AUDIO_LINK)
     private String audioLink;
+    @ColumnInfo(name = COLUMN_LYRICS)
+    private String lyrics;
+    @ColumnInfo(name = COLUMN_AUTHOR)
+    private String author;
+    @ColumnInfo(name = COLUMN_SOURCE_URL)
+    private String sourceUrl;
 
     public int getId() {
         return id;
@@ -123,6 +132,30 @@ public class SongEntity {
         this.audioLink = audioLink;
     }
 
+    public String getLyrics() {
+        return lyrics;
+    }
+
+    public void setLyrics(String lyrics) {
+        this.lyrics = lyrics;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
+    public String getSourceUrl() {
+        return sourceUrl;
+    }
+
+    public void setSourceUrl(String sourceUrl) {
+        this.sourceUrl = sourceUrl;
+    }
+
     public Song mapToDomain() {
         return new Song(
                 this.bandName,
@@ -130,7 +163,10 @@ public class SongEntity {
                 this.songName,
                 this.imageResourceId,
                 this.imageResource,
-                this.audioLink
+                this.audioLink,
+                this.lyrics,
+                this.author,
+                this.sourceUrl
         );
     }
 }

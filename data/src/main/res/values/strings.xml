@@ -191,4 +191,8 @@
     <string name="image_pwm" translatable="false">
         https://dl.dropboxusercontent.com/s/2dffvikunch56vs/pwm.webp?dl=1
     </string>
+
+    <string name="content_description_lyrics" tools:keep="@string/content_description_lyrics">lyrics</string>
+    <string name="lyrics_author_label">Слова: Євген Довгий</string>
+    <string name="auto_scroll">Auto-scroll</string>
 </resources>

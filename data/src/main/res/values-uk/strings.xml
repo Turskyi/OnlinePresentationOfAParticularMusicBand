@@ -68,4 +68,8 @@
     <!-- not translatable -->
     <string name="scheme_mailto" translatable="false">mailto</string>
     <string name="email" translatable="false">dmitriy.turskiy@gmail.com</string>
+
+    <string name="content_description_lyrics" tools:keep="@string/content_description_lyrics">lyrics</string>
+    <string name="lyrics_author_label">Слова: Євген Довгий</string>
+    <string name="auto_scroll">Автопрокрутка</string>
 </resources>

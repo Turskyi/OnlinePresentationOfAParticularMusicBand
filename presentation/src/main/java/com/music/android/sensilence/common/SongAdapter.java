@@ -17,10 +17,16 @@ import com.music.android.sensilence.databinding.ItemListBinding;
 import io.github.turskyi.domain.entities.pojo.Song;
 
 public class SongAdapter extends ArrayAdapter<Song> {
+    private OnLyricsClickListener lyricsClickListener;
+
     /**
      * Resource ID for the background color for this list of songs
      */
     private final int colorResourceId;
+
+    public void setOnLyricsClickListener(OnLyricsClickListener listener) {
+        lyricsClickListener = listener;
+    }
 
     public SongAdapter(Activity context, int colorResourceId) {
         /* Here, we initialize the ArrayAdapter's internal storage for the context and the list.
@@ -65,6 +71,19 @@ public class SongAdapter extends ArrayAdapter<Song> {
         } else {
             imageView.setVisibility(View.GONE);
         }
+        ImageView lyricsButton = listItemView.findViewById(R.id.iv_btn_lyrics);
+        if (currentSong.getLyrics() != null && !currentSong.getLyrics().isEmpty()) {
+            lyricsButton.setVisibility(View.VISIBLE);
+            lyricsButton.setOnClickListener(v -> {
+                if (lyricsClickListener != null) {
+                    lyricsClickListener.onLyricsClick(currentSong, position);
+                }
+            });
+        } else {
+            lyricsButton.setVisibility(View.GONE);
+            lyricsButton.setOnClickListener(null);
+        }
+
         // Set the theme color for the list item
         View textContainer = listItemView.findViewById(R.id.text_container);
         // Find the color that the resource ID maps to
@@ -74,5 +93,9 @@ public class SongAdapter extends ArrayAdapter<Song> {
         /* Returns the whole list item layout (containing 2 TextViews and an ImageView)
          * so that it can be shown in the ListView */
         return listItemView;
+    }
+
+    public interface OnLyricsClickListener {
+        void onLyricsClick(Song song, int position);
     }
 }

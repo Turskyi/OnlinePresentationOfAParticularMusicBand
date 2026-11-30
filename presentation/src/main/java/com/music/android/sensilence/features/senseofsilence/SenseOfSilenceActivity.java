@@ -15,7 +15,10 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -36,7 +39,8 @@ import io.github.turskyi.domain.entities.enums.Album;
 import io.github.turskyi.domain.entities.pojo.Song;
 
 @AndroidEntryPoint
-public class SenseOfSilenceActivity extends AppCompatActivity {
+public class SenseOfSilenceActivity extends AppCompatActivity
+        implements LyricsDialogFragment.PlaybackControls {
     @Inject
     MusicPlayerActivity musicPlayerActivity;
     private SenseOfSilenceViewModel viewModel;
@@ -104,12 +108,22 @@ public class SenseOfSilenceActivity extends AppCompatActivity {
                 }
             };
 
+    private static boolean sameSong(Song first, Song second) {
+        return first != null && second != null
+                && first.getAudioLink() != null
+                && first.getAudioLink().equals(second.getAudioLink());
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         viewModel = new ViewModelProvider(this).get(SenseOfSilenceViewModel.class);
         Album intentAlbum = (Album) getIntent().getSerializableExtra(EXTRA_ALBUM);
         SongAdapter adapter = initView(intentAlbum);
+        adapter.setOnLyricsClickListener((song, position) ->
+                LyricsDialogFragment.newInstance(song, new ArrayList<>(songs), position)
+                        .show(getSupportFragmentManager(), LyricsDialogFragment.TAG)
+        );
 
         initObservers(intentAlbum, adapter);
 
@@ -118,6 +132,151 @@ public class SenseOfSilenceActivity extends AppCompatActivity {
 
         // Create and set up the {@link AudioManager} to request audio focus
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+    }
+
+    @Override
+    public Song getCurrentSong() {
+        return musicPlayerActivity.getCurrentSong();
+    }
+
+    @Override
+    public ArrayList<Song> getCurrentQueue() {
+        return musicPlayerActivity.getCurrentQueue();
+    }
+
+    @Override
+    public int getCurrentQueuePosition() {
+        return musicPlayerActivity.getCurrentQueuePosition();
+    }
+
+    @Override
+    public boolean hasPlayer() {
+        return musicPlayerActivity.hasPlayer();
+    }
+
+    @Override
+    public boolean isPlaying() {
+        return musicPlayerActivity.isPlaying();
+    }
+
+    @Override
+    public int getCurrentPositionMs() {
+        return musicPlayerActivity.getCurrentPositionMs();
+    }
+
+    @Override
+    public int getDurationMs() {
+        return musicPlayerActivity.getDurationMs();
+    }
+
+    @Override
+    public void seekTo(int positionMs) {
+        musicPlayerActivity.seekTo(positionMs);
+    }
+
+    @Override
+    public void togglePlayback(
+            Song selectedSong,
+            ArrayList<Song> selectedQueue,
+            int selectedIndex
+    ) {
+        Song currentSong = musicPlayerActivity.getCurrentSong();
+        if (musicPlayerActivity.hasPlayer() && sameSong(currentSong, selectedSong)) {
+            musicPlayerActivity.togglePlayback(
+                    this,
+                    listView,
+                    firstClickListener,
+                    secondClickListener
+            );
+        } else {
+            playSongFromLyrics(selectedSong, selectedQueue, selectedIndex);
+        }
+    }
+
+    @Override
+    public void playSong(Song song, ArrayList<Song> queue, int index) {
+        playSongFromLyrics(song, queue, index);
+    }
+
+    @Override
+    public Song skipSong(
+            int direction,
+            ArrayList<Song> fallbackQueue,
+            int fallbackIndex
+    ) {
+        boolean hasPlayer = musicPlayerActivity.hasPlayer();
+        ArrayList<Song> queue = hasPlayer
+                ? musicPlayerActivity.getCurrentQueue()
+                : new ArrayList<>(fallbackQueue);
+        int currentIndex = hasPlayer
+                ? musicPlayerActivity.getCurrentQueuePosition()
+                : fallbackIndex;
+        if (queue.isEmpty() || currentIndex < 0 || currentIndex >= queue.size()) {
+            return null;
+        }
+
+        int nextIndex = currentIndex + direction;
+        if (nextIndex < 0 || nextIndex >= queue.size()) {
+            return null;
+        }
+
+        Song nextSong = queue.get(nextIndex);
+        playSongFromLyrics(nextSong, queue, nextIndex);
+        return nextSong;
+    }
+
+    private void playSongFromLyrics(Song song, ArrayList<Song> queue, int index) {
+        if (queue == null || queue.isEmpty()) {
+            queue = new ArrayList<>();
+            queue.add(song);
+            index = 0;
+        } else if (index < 0 || index >= queue.size()
+                || !sameSong(queue.get(index), song)) {
+            queue = new ArrayList<>(queue);
+            queue.add(song);
+            index = queue.size() - 1;
+        }
+
+        View row = findVisibleSongRow(song, index);
+        if (row == null) {
+            FrameLayout detachedRow = new FrameLayout(this);
+            ImageView playButton = new ImageView(this);
+            playButton.setId(R.id.iv_btn_play);
+            detachedRow.addView(playButton, new FrameLayout.LayoutParams(1, 1));
+            ProgressBar loading = new ProgressBar(this);
+            loading.setId(R.id.loading_spinner);
+            detachedRow.addView(loading, new FrameLayout.LayoutParams(1, 1));
+            row = detachedRow;
+        }
+
+        musicPlayerActivity.onFirstClick(
+                row,
+                index,
+                onAudioFocusChangeListener,
+                completionListener,
+                secondClickListener,
+                listView,
+                queue,
+                audioManager,
+                this
+        );
+    }
+
+    private View findVisibleSongRow(Song song, int position) {
+        if (listView == null || listView.getAdapter() == null
+                || position < 0 || position >= listView.getAdapter().getCount()) {
+            return null;
+        }
+        Object item = listView.getAdapter().getItem(position);
+        if (!(item instanceof Song) || !sameSong((Song) item, song)) {
+            return null;
+        }
+
+        int childIndex = position - listView.getFirstVisiblePosition();
+        if (childIndex < 0 || childIndex >= listView.getChildCount()) {
+            return null;
+        }
+        return listView.getChildAt(childIndex);
     }
 
     @org.jetbrains.annotations.NotNull

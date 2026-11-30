@@ -69,7 +69,7 @@
 
     <!-- not translatable -->
     <string name="scheme_mailto" translatable="false">mailto</string>
-    <string name="email" translatable="false">dmitriy.turskiy@gmail.com</string>
+    <string name="email" translatable="false">dmytro@turskyi.com</string>
 
     <!-- links to audio resources -->
     <string name="audio_abroad" translatable="false">https://dl.dropboxusercontent.com/s/bx0vcz2ph8ntngu/zigmund_afraid_abroad.mp3?dl=1</string>
@@ -106,4 +106,19 @@
     <string name="language_system">Системна</string>
     <string name="language_ukrainian">Українська</string>
     <string name="language_english">English</string>
+    <string name="lyrics_author_label">Слова: Євген Довгий</string>
+    <string name="lyrics_auto_scroll">Автопрокрутка</string>
+    <string name="lyrics_close_description">Закрити текст пісні</string>
+    <string name="lyrics_drag_to_close">Потягніть донизу, щоб закрити</string>
+    <string name="lyrics_font_smaller_description">Зменшити розмір тексту</string>
+    <string name="lyrics_font_larger_description">Збільшити розмір тексту</string>
+    <string name="lyrics_play_this_song">Слухати цю пісню</string>
+    <string name="lyrics_no_text">Текст для цієї пісні ще не додано.</string>
+    <string name="lyrics_previous_description">Попередня пісня</string>
+    <string name="lyrics_next_description">Наступна пісня</string>
+    <string name="lyrics_play_description">Відтворити</string>
+    <string name="lyrics_pause_description">Пауза</string>
+    <string name="lyrics_progress_description">Позиція відтворення</string>
+    <string name="lyrics_font_smaller">A−</string>
+    <string name="lyrics_font_larger">A+</string>
 </resources>
