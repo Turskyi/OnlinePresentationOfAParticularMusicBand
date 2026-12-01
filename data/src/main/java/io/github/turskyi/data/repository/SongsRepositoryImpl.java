@@ -66,7 +66,7 @@ public class SongsRepositoryImpl implements SongsRepository {
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_japanese_zombie, R.drawable.zombi, R.string.image_zombi, R.string.audio_japanese_zombie, 0, null, null));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_zombie_instrumental, R.drawable.zombi, R.string.image_zombi, R.string.audio_zombie_instrumental, 0, null, null));
         } else if (Album.CRIME.name.equals(albumName)) {
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_to_astarta, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_to_astarta, 0, null, null));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_to_astarta, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_to_astarta, R.string.lyrics_to_astarta, null, null));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_angelscream, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_angelscream, 0, null, null));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_zombi_album, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_zombi_album_version, R.string.lyrics_zombi, null, "https://www.pisni.org.ua/songs/8347676.html"));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_did_not_want, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_did_not_want, 0, null, null));
