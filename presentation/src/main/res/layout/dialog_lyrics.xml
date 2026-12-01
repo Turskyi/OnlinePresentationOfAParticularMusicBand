@@ -99,7 +99,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/lyrics_auto_scroll"
-            app:showText="false" />
+            app:showText="false"
+            app:thumbTint="@color/switch_thumb_color"
+            app:trackTint="@color/switch_track_color" />
 
         <TextView
             android:layout_width="0dp"
