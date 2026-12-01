@@ -90,6 +90,8 @@ public class LyricsDialogFragment extends DialogFragment {
     private ImageButton previousButton;
     private ImageButton nextButton;
     private SwitchCompat autoScrollSwitch;
+    private TextView fontSmallerButton;
+    private TextView fontLargerButton;
 
     public static LyricsDialogFragment newInstance(
             Song song,
@@ -253,6 +255,8 @@ public class LyricsDialogFragment extends DialogFragment {
         previousButton = view.findViewById(R.id.lyrics_previous);
         nextButton = view.findViewById(R.id.lyrics_next);
         autoScrollSwitch = view.findViewById(R.id.lyrics_auto_scroll);
+        fontSmallerButton = view.findViewById(R.id.lyrics_font_smaller);
+        fontLargerButton = view.findViewById(R.id.lyrics_font_larger);
     }
 
     private void showLyrics(Song song, boolean scrollToStart) {
@@ -286,6 +290,16 @@ public class LyricsDialogFragment extends DialogFragment {
     private void updateFontSize() {
         if (lyricsBody != null) {
             lyricsBody.setTextSize(lyricsFontSizeSp);
+        }
+        if (fontSmallerButton != null && fontLargerButton != null) {
+            boolean canDecrease = lyricsFontSizeSp > MIN_FONT_SIZE_SP;
+            boolean canIncrease = lyricsFontSizeSp < MAX_FONT_SIZE_SP;
+
+            fontSmallerButton.setEnabled(canDecrease);
+            fontSmallerButton.setAlpha(canDecrease ? 1f : 0.45f);
+
+            fontLargerButton.setEnabled(canIncrease);
+            fontLargerButton.setAlpha(canIncrease ? 1f : 0.45f);
         }
     }
 
@@ -427,6 +441,8 @@ public class LyricsDialogFragment extends DialogFragment {
         previousButton = null;
         nextButton = null;
         autoScrollSwitch = null;
+        fontSmallerButton = null;
+        fontLargerButton = null;
     }
 
     public interface PlaybackControls {
