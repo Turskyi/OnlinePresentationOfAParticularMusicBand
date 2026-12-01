@@ -35,14 +35,14 @@
     <string name="song_name_noli_respicere" translatable="false">Noli Respicere</string>
     <string name="song_name_last_time">Востаннє (Last time)</string>
     <string name="song_name_taste_of_my_oblivion">Taste of My Oblivion</string>
-    <string name="song_name_rays">Rays</string>
-    <string name="song_name_abyss">Abyss</string>
-    <string name="song_name_not_the_end">Not the end</string>
-    <string name="song_name_fear_again">Fear again</string>
-    <string name="song_name_in_half">In half</string>
-    <string name="song_name_wrist">Wrist</string>
-    <string name="song_name_falling">Falling</string>
-    <string name="song_name_in_the_spring">In the spring</string>
+    <string name="song_name_rays">Промені (Rays)</string>
+    <string name="song_name_abyss">Безодня (Abyss)</string>
+    <string name="song_name_not_the_end">Не край (Not the end)</string>
+    <string name="song_name_fear_again">Знову страх (Fear again)</string>
+    <string name="song_name_in_half">Навпіл (In half)</string>
+    <string name="song_name_wrist">Запʼястя (Wrist)</string>
+    <string name="song_name_falling">Падаю (Falling)</string>
+    <string name="song_name_in_the_spring">Навесні (In the spring)</string>
     <string name="song_name_alesia">Alesia (Pesniary cover)</string>
 
     <string name="song_name_zombi">Zombie</string>
