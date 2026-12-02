@@ -61,6 +61,10 @@ public class LyricsDialogFragment extends DialogFragment {
             if (!isAdded() || !autoScrollEnabled || lyricsScrollView == null) {
                 return;
             }
+            if (playbackControls != null && playbackControls.hasPlayer() && !playbackControls.isPlaying()) {
+                setAutoScrollEnabled(false);
+                return;
+            }
             int maxScroll = lyricsBody.getHeight() - lyricsScrollView.getHeight();
             if (maxScroll <= 0 || lyricsScrollView.getScrollY() >= maxScroll) {
                 setAutoScrollEnabled(false);
@@ -205,12 +209,16 @@ public class LyricsDialogFragment extends DialogFragment {
         playSelectedButton.setOnClickListener(v -> {
             if (activeLyricsSong != null) {
                 playbackControls.playSong(activeLyricsSong, fallbackQueue, fallbackIndex);
+                setAutoScrollEnabled(true);
             }
         });
         playPauseButton.setOnClickListener(v -> {
             if (activeLyricsSong != null) {
                 playbackControls.togglePlayback(activeLyricsSong, fallbackQueue, fallbackIndex);
                 updatePlaybackUi();
+                if (playbackControls.hasPlayer()) {
+                    setAutoScrollEnabled(playbackControls.isPlaying());
+                }
             }
         });
         previousButton.setOnClickListener(v -> skipSong(-1));
