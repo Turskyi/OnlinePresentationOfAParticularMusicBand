@@ -74,7 +74,7 @@ public class SongsRepositoryImpl implements SongsRepository {
         } else if (Album.BONUS.name.equals(albumName)) {
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_noli_respicere_rmx, R.drawable.vt_dnb120, R.string.image_vt_dnb, R.string.audio_noli_respicere_rmx, R.string.lyrics_noli_respicere, null, "https://www.pisni.org.ua/songs/9213181.html"));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_fly_away, R.drawable.pic_vt_cover, R.string.image_vt_cover, R.string.audio_fly_away, R.string.lyrics_fly_away, null, "https://www.pisni.org.ua/songs/4347685.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_whisper, R.drawable.pic_whisper_cover, R.string.image_whisper_cover, R.string.audio_whisper, 0, null, null));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_whisper, R.drawable.pic_whisper_cover, R.string.image_whisper_cover, R.string.audio_whisper, R.string.lyrics_whisper, null, null));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_hate_number, R.drawable.pic_hate_number_cover, R.string.image_hate_number_cover, R.string.audio_hate_number, R.string.lyrics_hate_number, null, "https://sonichits.com/video/Відчуття.Тиші/Число_ненависті"));
         } else if (Album.ZIGMUND_AFRAID.name.equals(albumName)) {
             songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_abroad, R.drawable.ic_za, R.string.image_za, R.string.audio_abroad, 0, null, null));
