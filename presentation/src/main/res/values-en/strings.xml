@@ -106,7 +106,7 @@
     <string name="language_system">System</string>
     <string name="language_ukrainian">Ukrainian</string>
     <string name="language_english">English</string>
-    <string name="lyrics_author_label">Слова: Євген Довгий</string>
+    <string name="lyrics_author_label">Lyrics: Yevhen Dovhyi</string>
     <string name="lyrics_auto_scroll">Auto-scroll</string>
     <string name="lyrics_close_description">Close lyrics</string>
     <string name="lyrics_drag_to_close">Swipe down to close</string>

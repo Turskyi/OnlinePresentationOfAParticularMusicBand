@@ -85,7 +85,9 @@ public class LyricsDialogFragment extends DialogFragment {
     private boolean draggingSeekBar;
 
     private TextView titleView;
+    private TextView headerAuthorView;
     private TextView lyricsBody;
+    private TextView footerAuthorView;
     private TextView miniPlayerTitle;
     private TextView playSelectedButton;
     private ScrollView lyricsScrollView;
@@ -254,7 +256,9 @@ public class LyricsDialogFragment extends DialogFragment {
 
     private void bindViews(View view) {
         titleView = view.findViewById(R.id.lyrics_title);
+        headerAuthorView = view.findViewById(R.id.lyrics_header_author);
         lyricsBody = view.findViewById(R.id.lyrics_body);
+        footerAuthorView = view.findViewById(R.id.lyrics_footer_author);
         miniPlayerTitle = view.findViewById(R.id.lyrics_mini_player_title);
         playSelectedButton = view.findViewById(R.id.lyrics_play_selected);
         lyricsScrollView = view.findViewById(R.id.lyrics_scroll_view);
@@ -271,9 +275,11 @@ public class LyricsDialogFragment extends DialogFragment {
         activeLyricsSong = song;
         if (song == null) {
             titleView.setText("");
+            bindAuthor(headerAuthorView, null);
             lyricsBody.setText(R.string.lyrics_no_text);
         } else {
             titleView.setText(song.getNameOfTheSong());
+            bindAuthor(headerAuthorView, song.getAuthor());
             String lyrics = song.getLyrics();
             lyricsBody.setText(
                     lyrics == null || lyrics.trim().isEmpty()
@@ -285,6 +291,19 @@ public class LyricsDialogFragment extends DialogFragment {
             lyricsScrollView.post(() -> lyricsScrollView.scrollTo(0, 0));
         }
         updatePlaybackUi();
+    }
+
+    private void bindAuthor(TextView authorView, String author) {
+        if (authorView == null) {
+            return;
+        }
+        if (author == null || author.trim().isEmpty()) {
+            authorView.setText("");
+            authorView.setVisibility(View.GONE);
+        } else {
+            authorView.setText(author);
+            authorView.setVisibility(View.VISIBLE);
+        }
     }
 
     private void changeFontSize(float deltaSp) {
@@ -331,6 +350,7 @@ public class LyricsDialogFragment extends DialogFragment {
                 ? playbackControls.getCurrentSong()
                 : null;
         Song shownSong = currentSong == null ? activeLyricsSong : currentSong;
+        bindAuthor(footerAuthorView, shownSong == null ? null : shownSong.getAuthor());
         miniPlayerTitle.setText(
                 shownSong == null ? "" : shownSong.getNameOfTheSong()
         );
@@ -440,7 +460,9 @@ public class LyricsDialogFragment extends DialogFragment {
         handler.removeCallbacks(autoScrollTicker);
         super.onDestroyView();
         titleView = null;
+        headerAuthorView = null;
         lyricsBody = null;
+        footerAuthorView = null;
         miniPlayerTitle = null;
         playSelectedButton = null;
         lyricsScrollView = null;

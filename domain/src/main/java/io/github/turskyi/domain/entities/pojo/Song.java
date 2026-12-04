@@ -127,7 +127,6 @@ public class Song implements Serializable {
         return lyrics;
     }
 
-    @SuppressWarnings("unused")
     public String getAuthor() {
         return author;
     }
