@@ -1,14 +1,15 @@
 package com.music.android.sensilence.features.senseofsilence;
 
+import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -20,6 +21,12 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.os.BundleCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.DialogFragment;
 
 import com.music.android.sensilence.R;
@@ -120,6 +127,20 @@ public class LyricsDialogFragment extends DialogFragment {
                 && first.getAudioLink().equals(second.getAudioLink());
     }
 
+    private static ArrayList<Song> extractSongs(@NonNull Bundle state, @NonNull String key) {
+        ArrayList<Song> songs = new ArrayList<>();
+        ArrayList<?> rawQueue = BundleCompat.getSerializable(state, key, ArrayList.class);
+        if (rawQueue == null) {
+            return songs;
+        }
+        for (Object item : rawQueue) {
+            if (item instanceof Song) {
+                songs.add((Song) item);
+            }
+        }
+        return songs;
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -127,15 +148,15 @@ public class LyricsDialogFragment extends DialogFragment {
 
         Bundle state = savedInstanceState == null ? getArguments() : savedInstanceState;
         if (state != null) {
-            activeLyricsSong = (Song) state.getSerializable(
-                    savedInstanceState == null ? ARG_SONG : STATE_ACTIVE_SONG
+            activeLyricsSong = BundleCompat.getSerializable(
+                    state,
+                    savedInstanceState == null ? ARG_SONG : STATE_ACTIVE_SONG,
+                    Song.class
             );
-            ArrayList<Song> queue = (ArrayList<Song>) state.getSerializable(
+            fallbackQueue = extractSongs(
+                    state,
                     savedInstanceState == null ? ARG_QUEUE : STATE_FALLBACK_QUEUE
             );
-            if (queue != null) {
-                fallbackQueue = queue;
-            }
             fallbackIndex = state.getInt(
                     savedInstanceState == null ? ARG_QUEUE_INDEX : STATE_FALLBACK_INDEX,
                     0
@@ -178,29 +199,40 @@ public class LyricsDialogFragment extends DialogFragment {
         autoScrollSwitch.setChecked(autoScrollEnabled);
         updatePlaybackUi();
 
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
+            v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+
         View dragArea = view.findViewById(R.id.lyrics_drag_area);
+        dragArea.setOnClickListener(v -> dismiss());
+        final float[] startX = new float[1];
         final float[] startY = new float[1];
+        final int touchSlop = ViewConfiguration.get(requireContext()).getScaledTouchSlop();
         dragArea.setOnTouchListener((v, event) -> {
-            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                startX[0] = event.getRawX();
                 startY[0] = event.getRawY();
                 return true;
             }
-            if (event.getAction() == MotionEvent.ACTION_UP) {
-                float distance = event.getRawY() - startY[0];
-                if (distance > dp(96)) {
+            if (action == MotionEvent.ACTION_UP) {
+                float deltaX = Math.abs(event.getRawX() - startX[0]);
+                float deltaY = event.getRawY() - startY[0];
+                if (deltaY > dp(96)) {
                     dismiss();
+                } else if (deltaX <= touchSlop && Math.abs(deltaY) <= touchSlop) {
+                    v.performClick();
                 }
                 return true;
             }
             return true;
         });
 
-        lyricsScrollView.setOnTouchListener((v, event) -> {
-            if (event.getAction() == MotionEvent.ACTION_DOWN && autoScrollEnabled) {
-                setAutoScrollEnabled(false);
-            }
-            return false;
-        });
+        disableAutoScrollOnUserTouch();
 
         autoScrollSwitch.setOnCheckedChangeListener((button, isChecked) ->
                 setAutoScrollEnabled(isChecked)
@@ -420,6 +452,17 @@ public class LyricsDialogFragment extends DialogFragment {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
+    @SuppressLint("ClickableViewAccessibility")
+    private void disableAutoScrollOnUserTouch() {
+        // Observes ACTION_DOWN only and returns false so ScrollView handles clicks and scrolling.
+        lyricsScrollView.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && autoScrollEnabled) {
+                setAutoScrollEnabled(false);
+            }
+            return false;
+        });
+    }
+
     @Override
     public void onStart() {
         super.onStart();
@@ -434,9 +477,15 @@ public class LyricsDialogFragment extends DialogFragment {
                     WindowManager.LayoutParams.MATCH_PARENT
             );
             window.setBackgroundDrawableResource(android.R.color.black);
-            window.setStatusBarColor(Color.BLACK);
-            window.setNavigationBarColor(Color.BLACK);
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            WindowCompat.setDecorFitsSystemWindows(window, false);
+            WindowInsetsControllerCompat insetsController =
+                    WindowCompat.getInsetsController(window, window.getDecorView());
+            insetsController.setAppearanceLightStatusBars(false);
+            insetsController.setAppearanceLightNavigationBars(false);
+        }
+        View rootView = getView();
+        if (rootView != null) {
+            ViewCompat.requestApplyInsets(rootView);
         }
     }
 
