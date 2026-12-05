@@ -173,9 +173,11 @@ public class LyricsDialogFragment extends DialogFragment {
         super.onAttach(context);
         if (context instanceof PlaybackControls) {
             playbackControls = (PlaybackControls) context;
+        } else if (getParentFragment() instanceof PlaybackControls) {
+            playbackControls = (PlaybackControls) getParentFragment();
         } else {
             throw new IllegalStateException(
-                    "The host activity must implement LyricsDialogFragment.PlaybackControls"
+                    "The host activity or parent fragment must implement LyricsDialogFragment.PlaybackControls"
             );
         }
     }

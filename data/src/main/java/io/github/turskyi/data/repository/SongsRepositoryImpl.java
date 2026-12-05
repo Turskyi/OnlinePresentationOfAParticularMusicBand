@@ -77,7 +77,7 @@ public class SongsRepositoryImpl implements SongsRepository {
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_whisper, R.drawable.pic_whisper_cover, R.string.image_whisper_cover, R.string.audio_whisper, R.string.lyrics_whisper, 0, null));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_hate_number, R.drawable.pic_hate_number_cover, R.string.image_hate_number_cover, R.string.audio_hate_number, R.string.lyrics_hate_number, 0, "https://sonichits.com/video/Відчуття.Тиші/Число_ненависті"));
         } else if (Album.ZIGMUND_AFRAID.name.equals(albumName)) {
-            songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_abroad, R.drawable.ic_za, R.string.image_za, R.string.audio_abroad, 0, 0, null));
+            songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_abroad, R.drawable.ic_za, R.string.image_za, R.string.audio_abroad, R.string.lyrics_abroad, 0, null));
             songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_abroad_rmx, R.drawable.vt_dnb120, R.string.image_vt_dnb, R.string.audio_abroad_rmx, 0, 0, null));
             songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_pleasure_was_mine, R.drawable.pwm, R.string.image_pwm, R.string.audio_pleasure_was_mine, R.string.lyrics_pleasure_was_mine, R.string.author_pleasure_was_mine, "https://zigmundafraid.bandcamp.com/"));
         }
