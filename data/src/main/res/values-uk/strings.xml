@@ -70,6 +70,7 @@
     <string name="email" translatable="false">dmitriy.turskiy@gmail.com</string>
 
     <string name="content_description_lyrics" tools:keep="@string/content_description_lyrics">lyrics</string>
+    <string name="content_description_karaoke" tools:keep="@string/content_description_karaoke">Караоке текст</string>
     <string name="lyrics_author_label">Слова: Євген Довгий</string>
     <string name="author_alesia">Музика: Ігор Лученок, слова: А. Кулешов</string>
     <string name="author_japanese_zombie">Слова: Євген Довгий, переклад японською: Edward Grebenkin</string>
