@@ -65,15 +65,25 @@ public class LyricsDialogFragment extends DialogFragment {
     private final Runnable autoScrollTicker = new Runnable() {
         @Override
         public void run() {
-            if (!isAdded() || !autoScrollEnabled || lyricsScrollView == null) {
+            if (!isAdded() || !autoScrollEnabled || lyricsScrollView == null || lyricsBody == null) {
+                return;
+            }
+            int scrollViewHeight = lyricsScrollView.getHeight();
+            int bodyHeight = lyricsBody.getHeight();
+            if (scrollViewHeight <= 0 || bodyHeight <= 0) {
+                handler.postDelayed(this, 50);
+                return;
+            }
+            int maxScroll = bodyHeight - scrollViewHeight;
+            if (maxScroll <= 0) {
+                setAutoScrollEnabled(false);
                 return;
             }
             if (playbackControls != null && playbackControls.hasPlayer() && !playbackControls.isPlaying()) {
                 setAutoScrollEnabled(false);
                 return;
             }
-            int maxScroll = lyricsBody.getHeight() - lyricsScrollView.getHeight();
-            if (maxScroll <= 0 || lyricsScrollView.getScrollY() >= maxScroll) {
+            if (lyricsScrollView.getScrollY() >= maxScroll) {
                 setAutoScrollEnabled(false);
                 return;
             }
@@ -105,6 +115,7 @@ public class LyricsDialogFragment extends DialogFragment {
     private SwitchCompat autoScrollSwitch;
     private TextView fontSmallerButton;
     private TextView fontLargerButton;
+    private TextView karaokeButton;
 
     public static LyricsDialogFragment newInstance(
             Song song,
@@ -237,8 +248,16 @@ public class LyricsDialogFragment extends DialogFragment {
         disableAutoScrollOnUserTouch();
 
         autoScrollSwitch.setOnCheckedChangeListener((button, isChecked) ->
-                setAutoScrollEnabled(isChecked)
+                onAutoScrollToggled(isChecked)
         );
+        TextView autoScrollLabel = view.findViewById(R.id.lyrics_auto_scroll_label);
+        if (autoScrollLabel != null) {
+            autoScrollLabel.setOnClickListener(v -> {
+                if (autoScrollSwitch != null) {
+                    autoScrollSwitch.setChecked(!autoScrollSwitch.isChecked());
+                }
+            });
+        }
         view.findViewById(R.id.lyrics_close).setOnClickListener(v -> dismiss());
         view.findViewById(R.id.lyrics_font_smaller).setOnClickListener(v -> changeFontSize(-2f));
         view.findViewById(R.id.lyrics_font_larger).setOnClickListener(v -> changeFontSize(2f));
@@ -255,6 +274,11 @@ public class LyricsDialogFragment extends DialogFragment {
                 if (playbackControls.hasPlayer()) {
                     setAutoScrollEnabled(playbackControls.isPlaying());
                 }
+            }
+        });
+        karaokeButton.setOnClickListener(v -> {
+            if (activeLyricsSong != null) {
+                playbackControls.toggleKaraoke(activeLyricsSong);
             }
         });
         previousButton.setOnClickListener(v -> skipSong(-1));
@@ -303,6 +327,7 @@ public class LyricsDialogFragment extends DialogFragment {
         autoScrollSwitch = view.findViewById(R.id.lyrics_auto_scroll);
         fontSmallerButton = view.findViewById(R.id.lyrics_font_smaller);
         fontLargerButton = view.findViewById(R.id.lyrics_font_larger);
+        karaokeButton = view.findViewById(R.id.lyrics_karaoke);
     }
 
     private void showLyrics(Song song, boolean scrollToStart) {
@@ -364,10 +389,38 @@ public class LyricsDialogFragment extends DialogFragment {
         }
     }
 
+    private void onAutoScrollToggled(boolean isChecked) {
+        if (isChecked) {
+            if (playbackControls != null && playbackControls.hasPlayer() && !playbackControls.isPlaying() && activeLyricsSong != null) {
+                playbackControls.togglePlayback(activeLyricsSong, fallbackQueue, fallbackIndex);
+                updatePlaybackUi();
+            }
+            if (lyricsScrollView != null && lyricsBody != null) {
+                int scrollViewHeight = lyricsScrollView.getHeight();
+                int bodyHeight = lyricsBody.getHeight();
+                if (scrollViewHeight > 0 && bodyHeight > 0) {
+                    int maxScroll = bodyHeight - scrollViewHeight;
+                    if (maxScroll <= 0) {
+                        setAutoScrollEnabled(false);
+                        return;
+                    }
+                    if (lyricsScrollView.getScrollY() >= maxScroll) {
+                        lyricsScrollView.scrollTo(0, 0);
+                    }
+                }
+            }
+        }
+        setAutoScrollEnabled(isChecked);
+    }
+
     private void setAutoScrollEnabled(boolean enabled) {
         autoScrollEnabled = enabled;
         if (autoScrollSwitch != null && autoScrollSwitch.isChecked() != enabled) {
+            autoScrollSwitch.setOnCheckedChangeListener(null);
             autoScrollSwitch.setChecked(enabled);
+            autoScrollSwitch.setOnCheckedChangeListener((button, isChecked) ->
+                    onAutoScrollToggled(isChecked)
+            );
         }
         handler.removeCallbacks(autoScrollTicker);
         if (enabled && lyricsScrollView != null) {
@@ -416,6 +469,16 @@ public class LyricsDialogFragment extends DialogFragment {
         playSelectedButton.setVisibility(
                 hasDifferentCurrentSong ? View.VISIBLE : View.GONE
         );
+        if (karaokeButton != null) {
+            boolean hasInstrumental = shownSong != null && shownSong.hasInstrumental();
+            karaokeButton.setVisibility(hasInstrumental ? View.VISIBLE : View.GONE);
+            karaokeButton.setSelected(
+                    hasInstrumental && playbackControls.isKaraokeEnabled()
+            );
+            karaokeButton.setAlpha(
+                    hasInstrumental && playbackControls.isKaraokeEnabled() ? 1f : 0.55f
+            );
+        }
 
         ArrayList<Song> queue = playbackControls.hasPlayer()
                 ? playbackControls.getCurrentQueue()
@@ -524,6 +587,7 @@ public class LyricsDialogFragment extends DialogFragment {
         autoScrollSwitch = null;
         fontSmallerButton = null;
         fontLargerButton = null;
+        karaokeButton = null;
     }
 
     public interface PlaybackControls {
@@ -542,6 +606,10 @@ public class LyricsDialogFragment extends DialogFragment {
         int getDurationMs();
 
         void seekTo(int positionMs);
+
+        boolean isKaraokeEnabled();
+
+        void toggleKaraoke(Song selectedSong);
 
         void togglePlayback(Song selectedSong, ArrayList<Song> selectedQueue, int selectedIndex);
 

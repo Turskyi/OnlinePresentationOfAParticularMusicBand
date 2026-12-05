@@ -105,6 +105,7 @@
             app:trackTint="@color/switch_track_color" />
 
         <TextView
+            android:id="@+id/lyrics_auto_scroll_label"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -113,6 +114,23 @@
             android:text="@string/lyrics_auto_scroll"
             android:textColor="#E0E0E0"
             android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/lyrics_karaoke"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/content_description_karaoke"
+            android:drawablePadding="6dp"
+            android:gravity="center"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/lyrics_karaoke"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_mic"
+            app:drawableTint="@android:color/white" />
 
         <TextView
             android:id="@+id/lyrics_font_larger"

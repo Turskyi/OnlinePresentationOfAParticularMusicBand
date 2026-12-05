@@ -1,7 +1,10 @@
 [versions]
+appVersionCode = "27"
+appVersionName = "1.2.7"
+
 annotations = "26.1.0"
 appcompat = "1.8.0"
-dagger = "2.60.1"
+dagger = "2.61"
 espressoCore = "3.7.0"
 firebaseAnalytics = "24.0.0"
 firebaseAppdistributionGradle = "5.3.1"

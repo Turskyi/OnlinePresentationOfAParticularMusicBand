@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.music.android.sensilence.BuildConfig;
 import com.music.android.sensilence.R;
 import com.music.android.sensilence.databinding.ActivityMainBinding;
 import com.music.android.sensilence.features.widget.AlbumDiscoveryWidgetProvider;
@@ -44,6 +45,14 @@ public class MainActivity extends AppCompatActivity {
         setContentView(view);
 
         setSupportActionBar(binding.toolbar);
+        binding.tvAppVersion.setText(getString(R.string.version_prefix, BuildConfig.VERSION_NAME));
+        binding.tvAppVersion.setOnClickListener(v ->
+                Toast.makeText(
+                        this,
+                        getString(R.string.app_version_details, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                        Toast.LENGTH_SHORT
+                ).show()
+        );
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // Create channel to show notifications.

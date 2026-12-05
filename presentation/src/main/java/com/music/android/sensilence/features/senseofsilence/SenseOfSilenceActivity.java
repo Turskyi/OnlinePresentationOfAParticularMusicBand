@@ -79,6 +79,11 @@ public class SenseOfSilenceActivity extends AppCompatActivity
                         final int position,
                         long id
                 ) {
+                    if (position >= 0 && position < songs.size()
+                            && !sameSong(musicPlayerActivity.getCurrentSong(), songs.get(position))
+                            && songAdapter != null) {
+                        songAdapter.setKaraokeEnabled(false, null);
+                    }
                     musicPlayerActivity.onFirstClick(
                             view,
                             position,
@@ -95,8 +100,16 @@ public class SenseOfSilenceActivity extends AppCompatActivity
     private final AdapterView.OnItemClickListener secondClickListener =
             new AdapterView.OnItemClickListener() {
                 @Override
-                public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                    musicPlayerActivity.onSecondClick(firstClickListener, listView);
+                public void onItemClick(
+                        AdapterView<?> parent,
+                        View view,
+                        int position,
+                        long id
+                ) {
+                    musicPlayerActivity.onSecondClick(
+                            firstClickListener,
+                            listView
+                    );
                 }
             };
     protected MediaPlayer mediaPlayer;
@@ -104,6 +117,7 @@ public class SenseOfSilenceActivity extends AppCompatActivity
     MusicPlayerActivity musicPlayerActivity;
     private SenseOfSilenceViewModel viewModel;
     private ListView listView;
+    private SongAdapter songAdapter;
     private String pendingWidgetAudioLink;
     private boolean pendingAutoPlay;
     private boolean pendingOpenLyrics;
@@ -121,26 +135,112 @@ public class SenseOfSilenceActivity extends AppCompatActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        viewModel = new ViewModelProvider(this).get(SenseOfSilenceViewModel.class);
-        Album intentAlbum = IntentCompat.getSerializableExtra(getIntent(), EXTRA_ALBUM, Album.class);
+        viewModel = new ViewModelProvider(this).get(
+                SenseOfSilenceViewModel.class
+        );
+        Album intentAlbum = IntentCompat.getSerializableExtra(
+                getIntent(),
+                EXTRA_ALBUM,
+                Album.class
+        );
         if (savedInstanceState == null) {
-            pendingWidgetAudioLink = getIntent().getStringExtra(EXTRA_AUTO_PLAY_AUDIO_LINK);
-            pendingAutoPlay = getIntent().getBooleanExtra(EXTRA_SHOULD_AUTO_PLAY, false);
-            pendingOpenLyrics = getIntent().getBooleanExtra(EXTRA_OPEN_LYRICS, false);
+            pendingWidgetAudioLink = getIntent().getStringExtra(
+                    EXTRA_AUTO_PLAY_AUDIO_LINK
+            );
+            pendingAutoPlay = getIntent().getBooleanExtra(
+                    EXTRA_SHOULD_AUTO_PLAY,
+                    false
+            );
+            pendingOpenLyrics = getIntent().getBooleanExtra(
+                    EXTRA_OPEN_LYRICS,
+                    false
+            );
         }
         SongAdapter adapter = initView(intentAlbum);
+        songAdapter = adapter;
+        songAdapter.setKaraokeEnabled(
+                musicPlayerActivity.isKaraokeEnabled(),
+                musicPlayerActivity.getCurrentSong()
+        );
+        songAdapter.setOnKaraokeClickListener(this::toggleKaraokeFromList
+        );
         adapter.setOnLyricsClickListener((song, position) ->
-                LyricsDialogFragment.newInstance(song, new ArrayList<>(songs), position)
-                        .show(getSupportFragmentManager(), LyricsDialogFragment.TAG)
+                LyricsDialogFragment.newInstance(
+                                song,
+                                new ArrayList<>(songs),
+                                position
+                        )
+                        .show(
+                                getSupportFragmentManager(),
+                                LyricsDialogFragment.TAG
+                        )
         );
 
         initObservers(intentAlbum, adapter);
 
-        //Set a click listener to play the audio when the list item is clicked on
+        //Set a click listener to play the audio when the list item is clicked
+        // on
         listView.setOnItemClickListener(firstClickListener);
 
         // Create and set up the {@link AudioManager} to request audio focus
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+    }
+
+    private void toggleKaraokeFromList(Song song) {
+        int index = -1;
+        for (int i = 0; i < songs.size(); i++) {
+            if (sameSong(songs.get(i), song)) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) {
+            return;
+        }
+
+        if (musicPlayerActivity.hasPlayer()
+                && sameSong(musicPlayerActivity.getCurrentSong(), song)) {
+            musicPlayerActivity.toggleKaraoke(
+                    this,
+                    song,
+                    () -> songAdapter.setKaraokeEnabled(
+                            musicPlayerActivity.isKaraokeEnabled(),
+                            musicPlayerActivity.getCurrentSong()
+                    )
+            );
+            return;
+        }
+
+        View row = findVisibleSongRow(song, index);
+        if (row == null) {
+            FrameLayout detachedRow = new FrameLayout(this);
+            ImageView playButton = new ImageView(this);
+            playButton.setId(R.id.iv_btn_play);
+            detachedRow.addView(
+                    playButton,
+                    new FrameLayout.LayoutParams(1, 1)
+            );
+            ProgressBar loading = new ProgressBar(this);
+            loading.setId(R.id.loading_spinner);
+            detachedRow.addView(
+                    loading,
+                    new FrameLayout.LayoutParams(1, 1)
+            );
+            row = detachedRow;
+        }
+
+        musicPlayerActivity.playInKaraokeMode(
+                row,
+                index,
+                onAudioFocusChangeListener,
+                completionListener,
+                secondClickListener,
+                listView,
+                songs,
+                audioManager,
+                this,
+                () -> songAdapter.setKaraokeEnabled(true, song)
+        );
     }
 
     @Override
@@ -184,13 +284,37 @@ public class SenseOfSilenceActivity extends AppCompatActivity
     }
 
     @Override
+    public boolean isKaraokeEnabled() {
+        return musicPlayerActivity.isKaraokeEnabled();
+    }
+
+    @Override
+    public void toggleKaraoke(Song selectedSong) {
+        musicPlayerActivity.toggleKaraoke(
+                this,
+                selectedSong,
+                () -> {
+                    if (songAdapter != null) {
+                        songAdapter.setKaraokeEnabled(
+                                musicPlayerActivity.isKaraokeEnabled(),
+                                musicPlayerActivity.getCurrentSong()
+                        );
+                    }
+                }
+        );
+    }
+
+    @Override
     public void togglePlayback(
             Song selectedSong,
             ArrayList<Song> selectedQueue,
             int selectedIndex
     ) {
         Song currentSong = musicPlayerActivity.getCurrentSong();
-        if (musicPlayerActivity.hasPlayer() && sameSong(currentSong, selectedSong)) {
+        if (musicPlayerActivity.hasPlayer() && sameSong(
+                currentSong,
+                selectedSong
+        )) {
             musicPlayerActivity.togglePlayback(
                     this,
                     listView,
@@ -234,7 +358,11 @@ public class SenseOfSilenceActivity extends AppCompatActivity
         return nextSong;
     }
 
-    private void playSongFromLyrics(Song song, ArrayList<Song> queue, int index) {
+    private void playSongFromLyrics(
+            Song song,
+            ArrayList<Song> queue,
+            int index
+    ) {
         if (queue == null || queue.isEmpty()) {
             queue = new ArrayList<>();
             queue.add(song);
@@ -251,10 +379,16 @@ public class SenseOfSilenceActivity extends AppCompatActivity
             FrameLayout detachedRow = new FrameLayout(this);
             ImageView playButton = new ImageView(this);
             playButton.setId(R.id.iv_btn_play);
-            detachedRow.addView(playButton, new FrameLayout.LayoutParams(1, 1));
+            detachedRow.addView(
+                    playButton,
+                    new FrameLayout.LayoutParams(1, 1)
+            );
             ProgressBar loading = new ProgressBar(this);
             loading.setId(R.id.loading_spinner);
-            detachedRow.addView(loading, new FrameLayout.LayoutParams(1, 1));
+            detachedRow.addView(
+                    loading,
+                    new FrameLayout.LayoutParams(1, 1)
+            );
             row = detachedRow;
         }
 
@@ -295,17 +429,27 @@ public class SenseOfSilenceActivity extends AppCompatActivity
 
             // set background
             listView = findViewById(R.id.list_view);
-            Bitmap bmp = BitmapFactory.decodeResource(getResources(), R.drawable.logo_black350);
+            Bitmap bmp = BitmapFactory.decodeResource(
+                    getResources(),
+                    R.drawable.logo_black350
+            );
             BitmapDrawable bitmapDrawable = new BitmapDrawable(
                     getResources(),
                     scalePreserveRatio(bmp, bmp.getWidth())
             );
-            bitmapDrawable.setGravity(Gravity.NO_GRAVITY | Gravity.FILL_HORIZONTAL);
+            bitmapDrawable.setGravity(
+                    Gravity.NO_GRAVITY | Gravity.FILL_HORIZONTAL
+            );
             listView.setBackground(bitmapDrawable);
 
-            /* Create an {@link SongAdapter}, whose data source is a list of {@link Song}s.
-             * The adapter knows how to create list items for each item in the list. */
-            SongAdapter adapter = new SongAdapter(this, R.color.colorDark);
+            /* Create an {@link SongAdapter}, whose data source is a list of
+             * {@link Song}s.
+             * The adapter knows how to create list items for each item in the
+             * list. */
+            SongAdapter adapter = new SongAdapter(
+                    this,
+                    R.color.colorDark
+            );
             listView.setAdapter(adapter);
             return adapter;
         } else if (intentAlbum == Album.ZOMBI) {
@@ -313,13 +457,24 @@ public class SenseOfSilenceActivity extends AppCompatActivity
 
             // set background
             listView = findViewById(R.id.list_view);
-            Bitmap bmp = BitmapFactory.decodeResource(getResources(), R.drawable.zombi_txt);
-            BitmapDrawable bitmapDrawable = new BitmapDrawable(getResources(), bmp);
+            Bitmap bmp = BitmapFactory.decodeResource(
+                    getResources(),
+                    R.drawable.zombi_txt
+            );
+            BitmapDrawable bitmapDrawable = new BitmapDrawable(
+                    getResources(),
+                    bmp
+            );
             listView.setBackground(bitmapDrawable);
 
-            /*  Create an {@link SongAdapter}, whose data source is a list of {@link Song}s.
-             * The adapter knows how to create list items for each item in the list. */
-            SongAdapter adapter = new SongAdapter(this, R.color.colorBloody);
+            /*  Create an {@link SongAdapter}, whose data source is a list of
+             * {@link Song}s.
+             * The adapter knows how to create list items for each item in the
+             * list. */
+            SongAdapter adapter = new SongAdapter(
+                    this,
+                    R.color.colorBloody
+            );
 
             listView.setAdapter(adapter);
             return adapter;
@@ -328,14 +483,25 @@ public class SenseOfSilenceActivity extends AppCompatActivity
 
             // set background
             listView = findViewById(R.id.list_view);
-            Bitmap bmp = BitmapFactory.decodeResource(getResources(), R.drawable.ic_logo);
-            BitmapDrawable bitmapDrawable = new BitmapDrawable(getResources(), bmp);
+            Bitmap bmp = BitmapFactory.decodeResource(
+                    getResources(),
+                    R.drawable.ic_logo
+            );
+            BitmapDrawable bitmapDrawable = new BitmapDrawable(
+                    getResources(),
+                    bmp
+            );
             bitmapDrawable.setGravity(Gravity.NO_GRAVITY);
             listView.setBackground(bitmapDrawable);
 
-            /* Create an {@link SongAdapter}, whose data source is a list of {@link Song}s.
-             * The adapter knows how to create list items for each item in the list. */
-            SongAdapter adapter = new SongAdapter(this, R.color.colorDark);
+            /* Create an {@link SongAdapter}, whose data source is a list of
+             * {@link Song}s.
+             * The adapter knows how to create list items for each item in the
+             * list. */
+            SongAdapter adapter = new SongAdapter(
+                    this,
+                    R.color.colorDark
+            );
             listView.setAdapter(adapter);
             return adapter;
         } else {
@@ -343,12 +509,23 @@ public class SenseOfSilenceActivity extends AppCompatActivity
 
             // set background
             listView = findViewById(R.id.list_view);
-            /* Create an {@link SongAdapter}, whose data source is a list of {@link Song}s.
-             * The adapter knows how to create list items for each item in the list. */
-            SongAdapter adapter = new SongAdapter(this, R.color.colorDark);
+            /* Create an {@link SongAdapter}, whose data source is a list of
+             * {@link Song}s.
+             * The adapter knows how to create list items for each item in the
+             * list. */
+            SongAdapter adapter = new SongAdapter(
+                    this,
+                    R.color.colorDark
+            );
 
-            Bitmap bmp = BitmapFactory.decodeResource(getResources(), R.drawable.logo_white);
-            BitmapDrawable bitmapDrawable = new BitmapDrawable(getResources(), bmp);
+            Bitmap bmp = BitmapFactory.decodeResource(
+                    getResources(),
+                    R.drawable.logo_white
+            );
+            BitmapDrawable bitmapDrawable = new BitmapDrawable(
+                    getResources(),
+                    bmp
+            );
             bitmapDrawable.setGravity(Gravity.NO_GRAVITY);
             listView.setBackground(bitmapDrawable);
 
@@ -376,7 +553,8 @@ public class SenseOfSilenceActivity extends AppCompatActivity
                 Toast.LENGTH_LONG
         ).show();
 
-        // Observe the LiveData, passing in this activity as the LifecycleOwner and the observer.
+        // Observe the `LiveData`, passing in this activity as the
+        // `LifecycleOwner` and the observer.
         viewModel.getErrorMessage().observe(this, errorObserver);
     }
 
@@ -394,7 +572,9 @@ public class SenseOfSilenceActivity extends AppCompatActivity
         int targetIndex = -1;
         for (int i = 0; i < songs.size(); i++) {
             String songAudioLink = songs.get(i).getAudioLink();
-            if (songAudioLink != null && songAudioLink.trim().equals(targetAudioLink)) {
+            if (songAudioLink != null && songAudioLink.trim().equals(
+                    targetAudioLink
+            )) {
                 targetIndex = i;
                 break;
             }
@@ -415,7 +595,9 @@ public class SenseOfSilenceActivity extends AppCompatActivity
             ));
         }
         if (shouldOpenLyrics
-                && getSupportFragmentManager().findFragmentByTag(LyricsDialogFragment.TAG) == null) {
+                && getSupportFragmentManager().findFragmentByTag(
+                LyricsDialogFragment.TAG) == null
+        ) {
             LyricsDialogFragment.newInstance(
                     targetSong,
                     new ArrayList<>(songs),
@@ -431,12 +613,16 @@ public class SenseOfSilenceActivity extends AppCompatActivity
      * @param destinationWidth Destination width after scaling
      * @return New scaled bitmap preserving the ratio
      */
-    private Bitmap scalePreserveRatio(Bitmap imageToScale, int destinationWidth) {
+    private Bitmap scalePreserveRatio(
+            Bitmap imageToScale,
+            int destinationWidth
+    ) {
         if (destinationWidth > 0 && imageToScale != null) {
             int width = imageToScale.getWidth();
             int height = imageToScale.getHeight();
 
-            //Calculate the max changing amount and decide which dimension to use
+            //Calculate the max changing amount and decide which dimension to
+            // use
             float widthRatio = (float) destinationWidth / (float) width;
             int destinationHeight = 1500;
             float heightRatio = (float) destinationHeight / (float) height;
@@ -451,7 +637,12 @@ public class SenseOfSilenceActivity extends AppCompatActivity
 
             //Scale given bitmap to fit into the desired area
             imageToScale = Bitmap
-                    .createScaledBitmap(imageToScale, finalWidth, finalHeight, true);
+                    .createScaledBitmap(
+                            imageToScale,
+                            finalWidth,
+                            finalHeight,
+                            true
+                    );
 
             //Created a bitmap with desired sizes
             Bitmap scaledImage = Bitmap.createBitmap(
@@ -465,9 +656,16 @@ public class SenseOfSilenceActivity extends AppCompatActivity
             Paint paint = new Paint();
             paint.setColor(Color.BLACK);
             paint.setStyle(Paint.Style.FILL);
-            canvas.drawRect(0, 0, canvas.getWidth(), canvas.getHeight(), paint);
+            canvas.drawRect(
+                    0,
+                    0,
+                    canvas.getWidth(),
+                    canvas.getHeight(),
+                    paint
+            );
 
-            //Calculate the ratios and decide which part will have empty areas (width or height)
+            //Calculate the ratios and decide which part will have empty areas
+            // (width or height)
             float ratioBitmap = (float) finalWidth / (float) finalHeight;
             float destinationRatio = (float) destinationWidth / (float) destinationHeight;
             float left = ratioBitmap >= destinationRatio ? 0 : (float) (destinationWidth - finalWidth) / 2;
