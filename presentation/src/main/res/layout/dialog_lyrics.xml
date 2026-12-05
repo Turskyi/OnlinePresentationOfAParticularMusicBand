@@ -105,6 +105,7 @@
             app:trackTint="@color/switch_track_color" />
 
         <TextView
+            android:id="@+id/lyrics_auto_scroll_label"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
