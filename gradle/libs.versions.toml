@@ -1,4 +1,7 @@
 [versions]
+appVersionCode = "27"
+appVersionName = "1.2.7"
+
 annotations = "26.1.0"
 appcompat = "1.8.0"
 dagger = "2.61"

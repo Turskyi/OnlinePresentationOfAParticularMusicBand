@@ -23,8 +23,8 @@ android {
         applicationId "com.music.android.sensilence"
         minSdkVersion rootProject.min_sdk_version
         targetSdkVersion rootProject.target_sdk_version
-        versionCode rootProject.version_code
-        versionName rootProject.version_name
+        versionCode libs.versions.appVersionCode.get().toInteger()
+        versionName libs.versions.appVersionName.get()
 
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
 
