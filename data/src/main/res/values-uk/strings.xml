@@ -72,5 +72,6 @@
     <string name="content_description_lyrics" tools:keep="@string/content_description_lyrics">lyrics</string>
     <string name="lyrics_author_label">Слова: Євген Довгий</string>
     <string name="author_alesia">Музика: Ігор Лученок, слова: А. Кулешов</string>
+    <string name="author_japanese_zombie">Слова: Євген Довгий, переклад японською: Edward Grebenkin</string>
     <string name="auto_scroll">Автопрокрутка</string>
 </resources>
