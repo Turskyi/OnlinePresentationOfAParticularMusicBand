@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,15 +18,26 @@ import com.music.android.sensilence.databinding.ItemListBinding;
 import io.github.turskyi.domain.entities.pojo.Song;
 
 public class SongAdapter extends ArrayAdapter<Song> {
+    /**
+     * Resource ID for the background color for this list of songs
+     */
+    private final int colorResourceId;
     private OnLyricsClickListener lyricsClickListener;
     private OnKaraokeClickListener karaokeClickListener;
     private boolean karaokeEnabled;
     private Song karaokeSong;
 
-    /**
-     * Resource ID for the background color for this list of songs
-     */
-    private final int colorResourceId;
+    public SongAdapter(Activity context, int colorResourceId) {
+        /* Here, we initialize the ArrayAdapter's internal storage for the
+         * context and the list.
+         * The second argument is used when the ArrayAdapter is populating a
+         * single TextView.
+         * Because this is a custom adapter for two TextViews and an
+         * `ImageView`, the adapter is not going to use this second argument,
+         * so it can be any value. Here, we used "0". */
+        super(context, 0);
+        this.colorResourceId = colorResourceId;
+    }
 
     public void setOnLyricsClickListener(OnLyricsClickListener listener) {
         lyricsClickListener = listener;
@@ -41,19 +53,15 @@ public class SongAdapter extends ArrayAdapter<Song> {
         notifyDataSetChanged();
     }
 
-    public SongAdapter(Activity context, int colorResourceId) {
-        /* Here, we initialize the ArrayAdapter's internal storage for the context and the list.
-         * The second argument is used when the ArrayAdapter is populating a single TextView.
-         * Because this is a custom adapter for two TextViews and an ImageView, the adapter is not
-         * going to use this second argument, so it can be any value. Here, we used "0". */
-        super(context, 0);
-        this.colorResourceId = colorResourceId;
-    }
-
     @NonNull
     @Override
-    public View getView(int position, View convertView, @NonNull ViewGroup parent) {
-        // Check if the existing view is being reused, otherwise inflate the view
+    public View getView(
+            int position,
+            View convertView,
+            @NonNull ViewGroup parent
+    ) {
+        // Check if the existing view is being reused, otherwise inflate the
+        // view
         View listItemView = convertView;
         if (listItemView == null) {
             ItemListBinding binding = ItemListBinding.inflate(
@@ -65,21 +73,28 @@ public class SongAdapter extends ArrayAdapter<Song> {
         }
         // Get the {@link Song} object located at this position in the list
         Song currentSong = getItem(position);
-        // Find the TextView in the list_item.xml layout with the ID version_name
-        TextView bandTextView = listItemView.findViewById(R.id.sensilence_text_view);
+        // Find the TextView in the list_item.xml layout with the ID
+        // `version_name`
+        TextView bandTextView = listItemView.findViewById(
+                R.id.sensilence_text_view
+        );
         /* Get the version name from the current AndroidFlavor object and
          * set this text on the name TextView */
         assert currentSong != null;
         bandTextView.setText(currentSong.getNameOfTheBand());
-        // Find the TextView in the list_item.xml layout with the ID default_text_view
-        TextView defaultTextView = listItemView.findViewById(R.id.default_text_view);
+        // Find the TextView in the list_item.xml layout with the ID
+        // `default_text_view`
+        TextView defaultTextView = listItemView.findViewById(
+                R.id.default_text_view
+        );
         /* Get the version number from the current Song object and
          * set this text on the number TextView */
         defaultTextView.setText(currentSong.getNameOfTheSong());
         // Find the ImageView in the list_item.xml layout with the ID image.
         ImageView imageView = listItemView.findViewById(R.id.image_view);
         if (currentSong.hasImage()) {
-            // Set the ImageView to the image resource specified in the current Song.
+            // Set the ImageView to the image resource specified in the current
+            // `Song`.
             imageView.setImageResource(currentSong.getImageResourceId());
         } else {
             imageView.setVisibility(View.GONE);
@@ -96,13 +111,17 @@ public class SongAdapter extends ArrayAdapter<Song> {
             lyricsButton.setVisibility(View.GONE);
             lyricsButton.setOnClickListener(null);
         }
-        ImageView karaokeButton = listItemView.findViewById(R.id.iv_btn_karaoke);
+        ImageView karaokeButton = listItemView.findViewById(
+                R.id.iv_btn_karaoke
+        );
         if (currentSong.hasInstrumental()) {
             karaokeButton.setVisibility(View.VISIBLE);
             boolean isCurrentKaraokeSong = karaokeEnabled
                     && karaokeSong != null
                     && karaokeSong.getAudioLink() != null
-                    && karaokeSong.getAudioLink().equals(currentSong.getAudioLink());
+                    && karaokeSong.getAudioLink().equals(
+                    currentSong.getAudioLink()
+            );
             karaokeButton.setSelected(isCurrentKaraokeSong);
             karaokeButton.setAlpha(isCurrentKaraokeSong ? 1f : 0.55f);
             karaokeButton.setOnClickListener(v -> {
@@ -116,17 +135,11 @@ public class SongAdapter extends ArrayAdapter<Song> {
         }
         View textContainer = listItemView.findViewById(R.id.text_container);
         if (textContainer.getLayoutParams() instanceof android.widget.RelativeLayout.LayoutParams) {
-            android.widget.RelativeLayout.LayoutParams textParams =
-                    (android.widget.RelativeLayout.LayoutParams) textContainer.getLayoutParams();
-            float density = getContext().getResources().getDisplayMetrics().density;
-            int reservedWidth = (int) ((16f + 24f) * density);
-            if (lyricsButton.getVisibility() == View.VISIBLE) {
-                reservedWidth += (int) (32f * density);
-            }
-            if (karaokeButton.getVisibility() == View.VISIBLE) {
-                reservedWidth += (int) (32f * density);
-            }
-            textParams.setMarginEnd(reservedWidth);
+            RelativeLayout.LayoutParams textParams = getParams(
+                    textContainer,
+                    lyricsButton,
+                    karaokeButton
+            );
             textContainer.setLayoutParams(textParams);
         }
 
@@ -135,9 +148,29 @@ public class SongAdapter extends ArrayAdapter<Song> {
         int color = ContextCompat.getColor(getContext(), colorResourceId);
         //Set the background color of the text container View
         textContainer.setBackgroundColor(color);
-        /* Returns the whole list item layout (containing 2 TextViews and an ImageView)
-         * so that it can be shown in the ListView */
+        /* Returns the whole list item layout (containing 2 TextViews and an
+         * `ImageView`) so that it can be shown in the ListView */
         return listItemView;
+    }
+
+    @NonNull
+    private RelativeLayout.LayoutParams getParams(
+            View textContainer,
+            ImageView lyricsButton,
+            ImageView karaokeButton
+    ) {
+        RelativeLayout.LayoutParams textParams =
+                (RelativeLayout.LayoutParams) textContainer.getLayoutParams();
+        float density = getContext().getResources().getDisplayMetrics().density;
+        int reservedWidth = (int) ((16f + 24f) * density);
+        if (lyricsButton.getVisibility() == View.VISIBLE) {
+            reservedWidth += (int) (32f * density);
+        }
+        if (karaokeButton.getVisibility() == View.VISIBLE) {
+            reservedWidth += (int) (32f * density);
+        }
+        textParams.setMarginEnd(reservedWidth);
+        return textParams;
     }
 
     public interface OnLyricsClickListener {
