@@ -99,6 +99,21 @@
                 android:resource="@xml/album_discovery_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".features.widget.LyricQuoteWidgetProvider"
+            android:exported="true"
+            android:label="@string/lyric_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="com.music.android.sensilence.ACTION_SHUFFLE_LYRIC_QUOTE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lyric_quote_widget_info" />
+        </receiver>
+
         <!-- [START firebase_service] -->
         <service
             android:name="com.google.firebase.messaging.FirebaseMessagingService"

@@ -10,12 +10,20 @@
     <string name="album_zombi" tools:keep="@string/album_zombi">Zombie</string>
     <string name="album_crime" tools:keep="@string/album_crime">Злочин (Crime)</string>
     <string name="album_sense_of_silence" tools:keep="@string/album_sense_of_silence">Відчуття.Тиші LP (Sense.of.Silence LP)</string>
+    <string name="album_bonus" translatable="false">Bonus Track</string>
 
     <!-- home-screen widget -->
     <string name="widget_name">відчуття.тиші (sense.of.silence) music</string>
     <string name="widget_description">Quickly open відчуття.тиші (sense.of.silence) albums</string>
     <string name="widget_eyebrow">ВІДЧУТТЯ.ТИШІ (SENSE.OF.SILENCE)</string>
     <string name="widget_title">Choose a record for this moment</string>
+    <string name="lyric_widget_name">sense.of.silence lyric quote</string>
+    <string name="lyric_widget_description">Random song lyric line with a quick play button</string>
+    <string name="lyric_widget_play_description">Play this song</string>
+    <string name="lyric_widget_shuffle_description">Show another lyric</string>
+    <string name="choose_widget">Choose widget</string>
+    <string name="widget_option_albums">Albums</string>
+    <string name="widget_option_lyric">Random lyric &amp; play</string>
     <string name="pin_widget">Pin widget</string>
     <string name="pin_widget_unavailable">Add the widget from the home screen widgets menu</string>
 

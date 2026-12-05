@@ -22,6 +22,7 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.IntentCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -41,22 +42,16 @@ import io.github.turskyi.domain.entities.pojo.Song;
 @AndroidEntryPoint
 public class SenseOfSilenceActivity extends AppCompatActivity
         implements LyricsDialogFragment.PlaybackControls {
-    @Inject
-    MusicPlayerActivity musicPlayerActivity;
-    private SenseOfSilenceViewModel viewModel;
-    private ListView listView;
-    protected MediaPlayer mediaPlayer;
-
-    /**
-     * Handles audio focus when playing a sound file
-     */
-    private AudioManager audioManager;
-
+    public static final String EXTRA_AUTO_PLAY_AUDIO_LINK =
+            "com.music.android.sensilence.EXTRA_AUTO_PLAY_AUDIO_LINK";
+    public static final String EXTRA_SHOULD_AUTO_PLAY =
+            "com.music.android.sensilence.EXTRA_SHOULD_AUTO_PLAY";
+    public static final String EXTRA_OPEN_LYRICS =
+            "com.music.android.sensilence.EXTRA_OPEN_LYRICS";
     /**
      * Creating an empty array of songs
      */
     private final ArrayList<Song> songs = new ArrayList<>();
-
     private final AudioManager.OnAudioFocusChangeListener onAudioFocusChangeListener =
             new AudioManager.OnAudioFocusChangeListener() {
                 @Override
@@ -64,7 +59,6 @@ public class SenseOfSilenceActivity extends AppCompatActivity
                     musicPlayerActivity.onFocusChange(focusChange, mediaPlayer);
                 }
             };
-
     /**
      * This listener gets triggered when the {@link MediaPlayer} has completed
      * playing the audio file.
@@ -76,7 +70,6 @@ public class SenseOfSilenceActivity extends AppCompatActivity
                     musicPlayerActivity.releaseMediaPlayer();
                 }
             };
-
     private final AdapterView.OnItemClickListener firstClickListener =
             new AdapterView.OnItemClickListener() {
                 @Override
@@ -99,7 +92,6 @@ public class SenseOfSilenceActivity extends AppCompatActivity
                     );
                 }
             };
-
     private final AdapterView.OnItemClickListener secondClickListener =
             new AdapterView.OnItemClickListener() {
                 @Override
@@ -107,6 +99,18 @@ public class SenseOfSilenceActivity extends AppCompatActivity
                     musicPlayerActivity.onSecondClick(firstClickListener, listView);
                 }
             };
+    protected MediaPlayer mediaPlayer;
+    @Inject
+    MusicPlayerActivity musicPlayerActivity;
+    private SenseOfSilenceViewModel viewModel;
+    private ListView listView;
+    private String pendingWidgetAudioLink;
+    private boolean pendingAutoPlay;
+    private boolean pendingOpenLyrics;
+    /**
+     * Handles audio focus when playing a sound file
+     */
+    private AudioManager audioManager;
 
     private static boolean sameSong(Song first, Song second) {
         return first != null && second != null
@@ -118,7 +122,12 @@ public class SenseOfSilenceActivity extends AppCompatActivity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         viewModel = new ViewModelProvider(this).get(SenseOfSilenceViewModel.class);
-        Album intentAlbum = (Album) getIntent().getSerializableExtra(EXTRA_ALBUM);
+        Album intentAlbum = IntentCompat.getSerializableExtra(getIntent(), EXTRA_ALBUM, Album.class);
+        if (savedInstanceState == null) {
+            pendingWidgetAudioLink = getIntent().getStringExtra(EXTRA_AUTO_PLAY_AUDIO_LINK);
+            pendingAutoPlay = getIntent().getBooleanExtra(EXTRA_SHOULD_AUTO_PLAY, false);
+            pendingOpenLyrics = getIntent().getBooleanExtra(EXTRA_OPEN_LYRICS, false);
+        }
         SongAdapter adapter = initView(intentAlbum);
         adapter.setOnLyricsClickListener((song, position) ->
                 LyricsDialogFragment.newInstance(song, new ArrayList<>(songs), position)
@@ -356,6 +365,7 @@ public class SenseOfSilenceActivity extends AppCompatActivity
                 songs.addAll(albumSongs);
             }
             adapter.addAll(songs);
+            handlePendingWidgetAction();
         };
         viewModel.getSongs(album).observe(this, songsObserver);
 
@@ -368,6 +378,50 @@ public class SenseOfSilenceActivity extends AppCompatActivity
 
         // Observe the LiveData, passing in this activity as the LifecycleOwner and the observer.
         viewModel.getErrorMessage().observe(this, errorObserver);
+    }
+
+    private void handlePendingWidgetAction() {
+        if (pendingWidgetAudioLink == null) {
+            return;
+        }
+        String targetAudioLink = pendingWidgetAudioLink.trim();
+        boolean shouldAutoPlay = pendingAutoPlay;
+        boolean shouldOpenLyrics = pendingOpenLyrics;
+        pendingWidgetAudioLink = null;
+        pendingAutoPlay = false;
+        pendingOpenLyrics = false;
+
+        int targetIndex = -1;
+        for (int i = 0; i < songs.size(); i++) {
+            String songAudioLink = songs.get(i).getAudioLink();
+            if (songAudioLink != null && songAudioLink.trim().equals(targetAudioLink)) {
+                targetIndex = i;
+                break;
+            }
+        }
+        if (targetIndex < 0) {
+            return;
+        }
+
+        final int resolvedIndex = targetIndex;
+        final Song targetSong = songs.get(resolvedIndex);
+        listView.setSelection(resolvedIndex);
+
+        if (shouldAutoPlay) {
+            listView.post(() -> playSongFromLyrics(
+                    targetSong,
+                    new ArrayList<>(songs),
+                    resolvedIndex
+            ));
+        }
+        if (shouldOpenLyrics
+                && getSupportFragmentManager().findFragmentByTag(LyricsDialogFragment.TAG) == null) {
+            LyricsDialogFragment.newInstance(
+                    targetSong,
+                    new ArrayList<>(songs),
+                    resolvedIndex
+            ).show(getSupportFragmentManager(), LyricsDialogFragment.TAG);
+        }
     }
 
     /**
