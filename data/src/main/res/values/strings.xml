@@ -163,6 +163,30 @@
         https://dl.dropboxusercontent.com/s/5960o0g06ejai9m/zigmund_afraid_pleasure_was_mine.mp3?dl=1
     </string>
 
+    <!-- karaoke instrumental filenames (relative to KARAOKE_BASE_URL) -->
+    <string name="karaoke_abroad" translatable="false">abroad-instrumental.mp3</string>
+    <string name="karaoke_to_astarta" translatable="false">do-astarty-instrumental.mp3</string>
+    <string name="karaoke_angelscream" translatable="false">angelscream-instrumental.mp3</string>
+    <string name="karaoke_did_not_want" translatable="false">ne-khotiv-instrumental.mp3</string>
+    <string name="karaoke_crime" translatable="false">zlochin-instrumental.mp3</string>
+    <string name="karaoke_whisper" translatable="false">shepit-instrumental.mp3</string>
+    <string name="karaoke_winter" translatable="false">zima-instrumental.mp3</string>
+    <string name="karaoke_noli_respicere" translatable="false">noli-respicere-instrumental.mp3</string>
+    <string name="karaoke_last_time" translatable="false">vostannye-instrumental.mp3</string>
+    <string name="karaoke_taste_of_my_oblivion" translatable="false">smak-mogo-zabuttya-instrumental.mp3</string>
+    <string name="karaoke_rays" translatable="false">promeni-instrumental.mp3</string>
+    <string name="karaoke_abyss" translatable="false">bezodnya-instrumental.mp3</string>
+    <string name="karaoke_not_the_end" translatable="false">ne-kraj-instrumental.mp3</string>
+    <string name="karaoke_fear_again" translatable="false">znovu-strakh-instrumental.mp3</string>
+    <string name="karaoke_in_half" translatable="false">navpil-instrumental.mp3</string>
+    <string name="karaoke_wrist" translatable="false">zapyastya-instrumental.mp3</string>
+    <string name="karaoke_falling" translatable="false">padayu-instrumental.mp3</string>
+    <string name="karaoke_in_the_spring" translatable="false">navesni-instrumental.mp3</string>
+    <string name="karaoke_alesia" translatable="false">alesya-instrumental.mp3</string>
+    <string name="karaoke_fly_away" translatable="false">vidlitay-demo-instrumental.mp3</string>
+    <string name="karaoke_hate_number" translatable="false">chyslo-nenavysti-instrumental.mp3</string>
+    <string name="karaoke_pleasure_was_mine" translatable="false">pleasure-was-mine-instrumental.mp3</string>
+
     <!-- links to image resources -->
     <string name="image_vt_dnb" translatable="false">
         https://dl.dropboxusercontent.com/s/luge6ysksfvmj7r/vt_dnb120.webp?dl=1

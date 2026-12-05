@@ -34,6 +34,7 @@ public class Song implements Serializable {
      * Audio resource for the song
      */
     private final String audioLink;
+    private final String instrumentalUrl;
     private final String lyrics;
     private final String author;
     private final String sourceUrl;
@@ -45,7 +46,7 @@ public class Song implements Serializable {
                 String imageResource,
                 String audioLink
     ) {
-        this(nameOfTheBand, album, songName, imageResourceId, imageResource, audioLink, null, null, null);
+        this(nameOfTheBand, album, songName, imageResourceId, imageResource, audioLink, null, null, null, null);
     }
 
     /**
@@ -65,10 +66,25 @@ public class Song implements Serializable {
                 String author,
                 String sourceUrl
     ) {
+        this(nameOfTheBand, album, songName, imageResourceId, imageResource, audioLink, lyrics, author, sourceUrl, null);
+    }
+
+    public Song(String nameOfTheBand,
+                String album,
+                String songName,
+                int imageResourceId,
+                String imageResource,
+                String audioLink,
+                String lyrics,
+                String author,
+                String sourceUrl,
+                String instrumentalUrl
+    ) {
         this.songName = songName;
         this.nameOfTheBand = nameOfTheBand;
         this.album = album;
         this.audioLink = audioLink;
+        this.instrumentalUrl = instrumentalUrl;
         this.imageResourceId = imageResourceId;
         this.imageResource = imageResource;
         this.lyrics = lyrics;
@@ -121,6 +137,17 @@ public class Song implements Serializable {
      */
     public String getAudioLink() {
         return audioLink;
+    }
+
+    /**
+     * Returns the optional instrumental (karaoke) audio link of the song.
+     */
+    public String getInstrumentalUrl() {
+        return instrumentalUrl;
+    }
+
+    public boolean hasInstrumental() {
+        return instrumentalUrl != null && !instrumentalUrl.trim().isEmpty();
     }
 
     public String getLyrics() {

@@ -116,6 +116,23 @@
             android:textSize="14sp" />
 
         <TextView
+            android:id="@+id/lyrics_karaoke"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/content_description_karaoke"
+            android:drawablePadding="6dp"
+            android:gravity="center"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/lyrics_karaoke"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_mic"
+            app:drawableTint="@android:color/white" />
+
+        <TextView
             android:id="@+id/lyrics_font_larger"
             android:layout_width="48dp"
             android:layout_height="match_parent"

@@ -130,4 +130,5 @@
     <string name="lyrics_progress_description">Playback position</string>
     <string name="lyrics_font_smaller">A−</string>
     <string name="lyrics_font_larger">A+</string>
+    <string name="lyrics_karaoke">Karaoke</string>
 </resources>

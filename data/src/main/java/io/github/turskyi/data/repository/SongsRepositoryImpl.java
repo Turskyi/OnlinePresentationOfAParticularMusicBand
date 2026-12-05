@@ -18,6 +18,9 @@ import io.github.turskyi.domain.repository.SongsRepository;
 import io.reactivex.rxjava3.core.Single;
 
 public class SongsRepositoryImpl implements SongsRepository {
+    public static final String KARAOKE_BASE_URL =
+            "https://raw.githubusercontent.com/Turskyi/sensilence/main/public/audio/karaoke/";
+
     private final Context applicationContext;
 
     @Inject
@@ -42,44 +45,48 @@ public class SongsRepositoryImpl implements SongsRepository {
         return Single.fromCallable(() -> fetchSongsForAlbum(albumName));
     }
 
+    private static String karaokeUrl(Context ctx, int fileNameResId) {
+        return KARAOKE_BASE_URL + ctx.getString(fileNameResId).trim();
+    }
+
     private List<Song> fetchSongsForAlbum(String albumName) {
         Context ctx = getLocalizedContext();
         List<Song> songs = new ArrayList<>();
 
         if (Album.SENSE_OF_SILENCE_LP.name.equals(albumName)) {
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_winter, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_winter, R.string.lyrics_winter, 0, "https://www.pisni.org.ua/songs/6213178.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_noli_respicere, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_noli_respicere, R.string.lyrics_noli_respicere, 0, "https://www.pisni.org.ua/songs/9213181.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_last_time, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_last_time, R.string.lyrics_last_time, 0, "https://www.pisni.org.ua/songs/8213256.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_taste_of_my_oblivion, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_taste_of_my_oblivion, R.string.lyrics_taste_of_my_oblivion, 0, "https://www.pisni.org.ua/songs/5213242.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_rays, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_rays, R.string.lyrics_rays, 0, "https://www.pisni.org.ua/songs/3213261.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_abyss, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_abyss, R.string.lyrics_abyss, 0, "https://www.pisni.org.ua/songs/4213230.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_not_the_end, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_not_the_end, R.string.lyrics_not_the_end, 0, "https://www.pisni.org.ua/songs/3213121.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_fear_again, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_fear_again, R.string.lyrics_fear_again, 0, "https://www.pisni.org.ua/songs/6213195.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_in_half, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_in_half, R.string.lyrics_in_half, 0, "https://www.pisni.org.ua/songs/2213165.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_wrist, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_wrist, R.string.lyrics_wrist, 0, "https://www.pisni.org.ua/songs/6213151.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_falling, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_falling, R.string.lyrics_falling, 0, "https://www.pisni.org.ua/songs/4213134.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_in_the_spring, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_in_the_spring, R.string.lyrics_in_the_spring, 0, "https://nashe.com.ua/song/15279/album/875/"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_alesia, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_alesia, R.string.lyrics_alesia, R.string.author_alesia, "https://nashe.com.ua/song/15271"));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_winter, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_winter, R.string.lyrics_winter, 0, "https://www.pisni.org.ua/songs/6213178.html", karaokeUrl(ctx, R.string.karaoke_winter)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_noli_respicere, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_noli_respicere, R.string.lyrics_noli_respicere, 0, "https://www.pisni.org.ua/songs/9213181.html", karaokeUrl(ctx, R.string.karaoke_noli_respicere)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_last_time, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_last_time, R.string.lyrics_last_time, 0, "https://www.pisni.org.ua/songs/8213256.html", karaokeUrl(ctx, R.string.karaoke_last_time)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_taste_of_my_oblivion, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_taste_of_my_oblivion, R.string.lyrics_taste_of_my_oblivion, 0, "https://www.pisni.org.ua/songs/5213242.html", karaokeUrl(ctx, R.string.karaoke_taste_of_my_oblivion)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_rays, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_rays, R.string.lyrics_rays, 0, "https://www.pisni.org.ua/songs/3213261.html", karaokeUrl(ctx, R.string.karaoke_rays)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_abyss, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_abyss, R.string.lyrics_abyss, 0, "https://www.pisni.org.ua/songs/4213230.html", karaokeUrl(ctx, R.string.karaoke_abyss)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_not_the_end, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_not_the_end, R.string.lyrics_not_the_end, 0, "https://www.pisni.org.ua/songs/3213121.html", karaokeUrl(ctx, R.string.karaoke_not_the_end)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_fear_again, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_fear_again, R.string.lyrics_fear_again, 0, "https://www.pisni.org.ua/songs/6213195.html", karaokeUrl(ctx, R.string.karaoke_fear_again)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_in_half, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_in_half, R.string.lyrics_in_half, 0, "https://www.pisni.org.ua/songs/2213165.html", karaokeUrl(ctx, R.string.karaoke_in_half)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_wrist, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_wrist, R.string.lyrics_wrist, 0, "https://www.pisni.org.ua/songs/6213151.html", karaokeUrl(ctx, R.string.karaoke_wrist)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_falling, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_falling, R.string.lyrics_falling, 0, "https://www.pisni.org.ua/songs/4213134.html", karaokeUrl(ctx, R.string.karaoke_falling)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_in_the_spring, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_in_the_spring, R.string.lyrics_in_the_spring, 0, "https://nashe.com.ua/song/15279/album/875/", karaokeUrl(ctx, R.string.karaoke_in_the_spring)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.SENSE_OF_SILENCE_LP.name, R.string.song_name_alesia, R.drawable.logo_black, R.string.image_logo_black, R.string.audio_alesia, R.string.lyrics_alesia, R.string.author_alesia, "https://nashe.com.ua/song/15271", karaokeUrl(ctx, R.string.karaoke_alesia)));
         } else if (Album.ZOMBI.name.equals(albumName)) {
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_zombi, R.drawable.zombi, R.string.image_zombi, R.string.audio_zombi, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_zombi_dubstep, R.drawable.zombi, R.string.image_zombi, R.string.audio_zombi_dubstep, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_japanese_zombie, R.drawable.zombi, R.string.image_zombi, R.string.audio_japanese_zombie, R.string.lyrics_japanese_zombie, R.string.author_japanese_zombie, null));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_zombie_instrumental, R.drawable.zombi, R.string.image_zombi, R.string.audio_zombie_instrumental, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html"));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_zombi, R.drawable.zombi, R.string.image_zombi, R.string.audio_zombi, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html", ctx.getString(R.string.audio_zombie_instrumental).trim()));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_zombi_dubstep, R.drawable.zombi, R.string.image_zombi, R.string.audio_zombi_dubstep, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html", null));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_japanese_zombie, R.drawable.zombi, R.string.image_zombi, R.string.audio_japanese_zombie, R.string.lyrics_japanese_zombie, R.string.author_japanese_zombie, null, null));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_zombie_instrumental, R.drawable.zombi, R.string.image_zombi, R.string.audio_zombie_instrumental, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html", null));
         } else if (Album.CRIME.name.equals(albumName)) {
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_to_astarta, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_to_astarta, R.string.lyrics_to_astarta, 0, null));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_angelscream, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_angelscream, R.string.lyrics_angelscream, 0, null));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_zombi_album, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_zombi_album_version, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_did_not_want, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_did_not_want, R.string.lyrics_did_not_want, 0, null));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_crime, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_crime, R.string.lyrics_crime, 0, null));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_to_astarta, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_to_astarta, R.string.lyrics_to_astarta, 0, null, karaokeUrl(ctx, R.string.karaoke_to_astarta)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_angelscream, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_angelscream, R.string.lyrics_angelscream, 0, null, karaokeUrl(ctx, R.string.karaoke_angelscream)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_zombi_album, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_zombi_album_version, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html", null));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_did_not_want, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_did_not_want, R.string.lyrics_did_not_want, 0, null, karaokeUrl(ctx, R.string.karaoke_did_not_want)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_crime, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_crime, R.string.lyrics_crime, 0, null, karaokeUrl(ctx, R.string.karaoke_crime)));
         } else if (Album.BONUS.name.equals(albumName)) {
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_noli_respicere_rmx, R.drawable.vt_dnb120, R.string.image_vt_dnb, R.string.audio_noli_respicere_rmx, 0, 0, null));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_fly_away, R.drawable.pic_vt_cover, R.string.image_vt_cover, R.string.audio_fly_away, R.string.lyrics_fly_away, 0, "https://www.pisni.org.ua/songs/4347685.html"));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_whisper, R.drawable.pic_whisper_cover, R.string.image_whisper_cover, R.string.audio_whisper, R.string.lyrics_whisper, 0, null));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_hate_number, R.drawable.pic_hate_number_cover, R.string.image_hate_number_cover, R.string.audio_hate_number, R.string.lyrics_hate_number, 0, "https://sonichits.com/video/Відчуття.Тиші/Число_ненависті"));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_noli_respicere_rmx, R.drawable.vt_dnb120, R.string.image_vt_dnb, R.string.audio_noli_respicere_rmx, 0, 0, null, null));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_fly_away, R.drawable.pic_vt_cover, R.string.image_vt_cover, R.string.audio_fly_away, R.string.lyrics_fly_away, 0, "https://www.pisni.org.ua/songs/4347685.html", karaokeUrl(ctx, R.string.karaoke_fly_away)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_whisper, R.drawable.pic_whisper_cover, R.string.image_whisper_cover, R.string.audio_whisper, R.string.lyrics_whisper, 0, null, karaokeUrl(ctx, R.string.karaoke_whisper)));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.BONUS.name, R.string.song_name_hate_number, R.drawable.pic_hate_number_cover, R.string.image_hate_number_cover, R.string.audio_hate_number, R.string.lyrics_hate_number, 0, "https://sonichits.com/video/Відчуття.Тиші/Число_ненависті", karaokeUrl(ctx, R.string.karaoke_hate_number)));
         } else if (Album.ZIGMUND_AFRAID.name.equals(albumName)) {
-            songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_abroad, R.drawable.ic_za, R.string.image_za, R.string.audio_abroad, R.string.lyrics_abroad, 0, null));
-            songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_abroad_rmx, R.drawable.vt_dnb120, R.string.image_vt_dnb, R.string.audio_abroad_rmx, 0, 0, null));
-            songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_pleasure_was_mine, R.drawable.pwm, R.string.image_pwm, R.string.audio_pleasure_was_mine, R.string.lyrics_pleasure_was_mine, R.string.author_pleasure_was_mine, "https://zigmundafraid.bandcamp.com/"));
+            songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_abroad, R.drawable.ic_za, R.string.image_za, R.string.audio_abroad, R.string.lyrics_abroad, 0, null, karaokeUrl(ctx, R.string.karaoke_abroad)));
+            songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_abroad_rmx, R.drawable.vt_dnb120, R.string.image_vt_dnb, R.string.audio_abroad_rmx, 0, 0, null, null));
+            songs.add(createSong(ctx, R.string.band_zigmund_afraid, Album.ZIGMUND_AFRAID.name, R.string.song_name_pleasure_was_mine, R.drawable.pwm, R.string.image_pwm, R.string.audio_pleasure_was_mine, R.string.lyrics_pleasure_was_mine, R.string.author_pleasure_was_mine, "https://zigmundafraid.bandcamp.com/", karaokeUrl(ctx, R.string.karaoke_pleasure_was_mine)));
         }
         return songs;
     }
@@ -94,12 +101,13 @@ public class SongsRepositoryImpl implements SongsRepository {
             int audioLinkResId,
             int lyricsResId,
             int authorResId,
-            String sourceUrl
+            String sourceUrl,
+            String instrumentalUrl
     ) {
         String bandName = ctx.getString(bandResId);
         String songName = ctx.getString(nameResId);
         String imageResource = ctx.getString(imageResourceResId);
-        String audioLink = ctx.getString(audioLinkResId);
+        String audioLink = ctx.getString(audioLinkResId).trim();
         String lyrics = lyricsResId != 0 ? ctx.getString(lyricsResId) : null;
         String resolvedAuthor;
         if (authorResId != 0) {
@@ -117,7 +125,8 @@ public class SongsRepositoryImpl implements SongsRepository {
                 audioLink,
                 lyrics,
                 resolvedAuthor,
-                sourceUrl
+                sourceUrl,
+                instrumentalUrl
         );
     }
 }

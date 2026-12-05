@@ -40,6 +40,7 @@ public class MusicPlayerActivity extends AppCompatActivity {
     private int currentQueuePosition = -1;
     private Song currentSong;
     private volatile boolean isPreparing = false;
+    private volatile boolean isKaraokeEnabled = false;
 
     @Inject
     public MusicPlayerActivity() {
@@ -152,6 +153,8 @@ public class MusicPlayerActivity extends AppCompatActivity {
                 }
                 return;
             }
+
+            isKaraokeEnabled = false;
 
             progressBar = view.findViewById(R.id.loading_spinner);
             if (progressBar != null) {
@@ -285,6 +288,195 @@ public class MusicPlayerActivity extends AppCompatActivity {
         }
     }
 
+    public boolean isKaraokeEnabled() {
+        return isKaraokeEnabled;
+    }
+
+    public void playInKaraokeMode(
+            final View view,
+            final int position,
+            final AudioManager.OnAudioFocusChangeListener onAudioFocusChangeListener,
+            final MediaPlayer.OnCompletionListener completionListener,
+            final AdapterView.OnItemClickListener secondClickListener,
+            final ListView listView,
+            final ArrayList<Song> songs,
+            final AudioManager audioManager,
+            final Activity activity,
+            final Runnable onKaraokeStateChanged
+    ) {
+        if (position < 0 || position >= songs.size()) {
+            return;
+        }
+
+        final Song requestedSong = songs.get(position);
+        if (!requestedSong.hasInstrumental()) {
+            onFirstClick(
+                    view,
+                    position,
+                    onAudioFocusChangeListener,
+                    completionListener,
+                    secondClickListener,
+                    listView,
+                    songs,
+                    audioManager,
+                    activity
+            );
+            return;
+        }
+
+        synchronized (mediaPlayerLock) {
+            if (isPreparing) {
+                return;
+            }
+            progressBar = view.findViewById(R.id.loading_spinner);
+            if (progressBar != null) {
+                progressBar.setVisibility(View.VISIBLE);
+            }
+            isPreparing = true;
+        }
+
+        new Thread(() -> {
+            try {
+                if (!isOnline()) {
+                    activity.runOnUiThread(() -> {
+                        Toast.makeText(
+                                activity,
+                                activity.getString(R.string.error_no_internet),
+                                Toast.LENGTH_LONG
+                        ).show();
+                        if (progressBar != null) {
+                            progressBar.setVisibility(View.INVISIBLE);
+                        }
+                    });
+                    return;
+                }
+
+                int result = requestAudioFocus(audioManager, onAudioFocusChangeListener);
+                if (result != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+                    activity.runOnUiThread(() -> {
+                        if (progressBar != null) {
+                            progressBar.setVisibility(View.INVISIBLE);
+                        }
+                    });
+                    return;
+                }
+
+                MediaPlayer nextPlayer = new MediaPlayer();
+                nextPlayer.setAudioAttributes(createMediaAudioAttributes());
+                nextPlayer.setDataSource(requestedSong.getInstrumentalUrl());
+                nextPlayer.prepare();
+
+                synchronized (mediaPlayerLock) {
+                    releaseMediaPlayer();
+                    mediaPlayer = nextPlayer;
+                    currentSong = requestedSong;
+                    currentQueue = new ArrayList<>(songs);
+                    currentQueuePosition = position;
+                    isKaraokeEnabled = true;
+                }
+
+                play(
+                        view,
+                        progressBar,
+                        nextPlayer,
+                        completionListener,
+                        secondClickListener,
+                        listView,
+                        activity
+                );
+                activity.runOnUiThread(() -> {
+                    if (onKaraokeStateChanged != null) {
+                        onKaraokeStateChanged.run();
+                    }
+                });
+            } catch (IOException | IllegalStateException e) {
+                activity.runOnUiThread(() ->
+                        errorAlert(requestedSong, activity)
+                );
+            } finally {
+                synchronized (mediaPlayerLock) {
+                    isPreparing = false;
+                }
+            }
+        }).start();
+    }
+
+    public void toggleKaraoke(
+            Activity activity,
+            Song song,
+            Runnable onKaraokeStateChanged
+    ) {
+        if (song == null || !song.hasInstrumental()) {
+            return;
+        }
+
+        synchronized (mediaPlayerLock) {
+            if (isPreparing) {
+                return;
+            }
+            isPreparing = true;
+        }
+
+        final boolean enableKaraoke = !isKaraokeEnabled;
+        final String targetUrl = enableKaraoke
+                ? song.getInstrumentalUrl()
+                : song.getAudioLink();
+        final int positionMs;
+        final boolean wasPlaying;
+        synchronized (mediaPlayerLock) {
+            positionMs = mediaPlayer == null ? 0 : getCurrentPositionMs();
+            wasPlaying = mediaPlayer != null && isPlaying();
+        }
+
+        new Thread(() -> {
+            MediaPlayer nextPlayer = new MediaPlayer();
+            try {
+                nextPlayer.setAudioAttributes(createMediaAudioAttributes());
+                nextPlayer.setDataSource(targetUrl);
+                nextPlayer.prepare();
+                nextPlayer.setOnCompletionListener(
+                        mp -> releaseMediaPlayer()
+                );
+
+                synchronized (mediaPlayerLock) {
+                    if (mediaPlayer != null) {
+                        mediaPlayer.pause();
+                        mediaPlayer.release();
+                    }
+                    mediaPlayer = nextPlayer;
+                    isKaraokeEnabled = enableKaraoke;
+                    mediaPlayer.seekTo(positionMs);
+                    if (wasPlaying || enableKaraoke) {
+                        mediaPlayer.start();
+                    }
+                }
+
+                activity.runOnUiThread(() -> {
+                    if (onKaraokeStateChanged != null) {
+                        onKaraokeStateChanged.run();
+                    }
+                });
+            } catch (IOException | IllegalStateException e) {
+                nextPlayer.release();
+                Log.e(TAG, "Unable to switch karaoke audio", e);
+                activity.runOnUiThread(() -> {
+                    Toast.makeText(
+                            activity,
+                            activity.getString(R.string.alert_error_message),
+                            Toast.LENGTH_LONG
+                    ).show();
+                    if (onKaraokeStateChanged != null) {
+                        onKaraokeStateChanged.run();
+                    }
+                });
+            } finally {
+                synchronized (mediaPlayerLock) {
+                    isPreparing = false;
+                }
+            }
+        }).start();
+    }
+
     public void togglePlayback(
             Activity activity,
             ListView listView,
@@ -341,6 +533,7 @@ public class MusicPlayerActivity extends AppCompatActivity {
                  * audio file at the moment. */
                 mediaPlayer = null;
             }
+            isKaraokeEnabled = false;
         }
     }
 

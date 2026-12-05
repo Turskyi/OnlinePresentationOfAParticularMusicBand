@@ -115,6 +115,7 @@ public class LyricsDialogFragment extends DialogFragment {
     private SwitchCompat autoScrollSwitch;
     private TextView fontSmallerButton;
     private TextView fontLargerButton;
+    private TextView karaokeButton;
 
     public static LyricsDialogFragment newInstance(
             Song song,
@@ -275,6 +276,11 @@ public class LyricsDialogFragment extends DialogFragment {
                 }
             }
         });
+        karaokeButton.setOnClickListener(v -> {
+            if (activeLyricsSong != null) {
+                playbackControls.toggleKaraoke(activeLyricsSong);
+            }
+        });
         previousButton.setOnClickListener(v -> skipSong(-1));
         nextButton.setOnClickListener(v -> skipSong(1));
         progressSeekBar.setMax(1000);
@@ -321,6 +327,7 @@ public class LyricsDialogFragment extends DialogFragment {
         autoScrollSwitch = view.findViewById(R.id.lyrics_auto_scroll);
         fontSmallerButton = view.findViewById(R.id.lyrics_font_smaller);
         fontLargerButton = view.findViewById(R.id.lyrics_font_larger);
+        karaokeButton = view.findViewById(R.id.lyrics_karaoke);
     }
 
     private void showLyrics(Song song, boolean scrollToStart) {
@@ -462,6 +469,16 @@ public class LyricsDialogFragment extends DialogFragment {
         playSelectedButton.setVisibility(
                 hasDifferentCurrentSong ? View.VISIBLE : View.GONE
         );
+        if (karaokeButton != null) {
+            boolean hasInstrumental = shownSong != null && shownSong.hasInstrumental();
+            karaokeButton.setVisibility(hasInstrumental ? View.VISIBLE : View.GONE);
+            karaokeButton.setSelected(
+                    hasInstrumental && playbackControls.isKaraokeEnabled()
+            );
+            karaokeButton.setAlpha(
+                    hasInstrumental && playbackControls.isKaraokeEnabled() ? 1f : 0.55f
+            );
+        }
 
         ArrayList<Song> queue = playbackControls.hasPlayer()
                 ? playbackControls.getCurrentQueue()
@@ -570,6 +587,7 @@ public class LyricsDialogFragment extends DialogFragment {
         autoScrollSwitch = null;
         fontSmallerButton = null;
         fontLargerButton = null;
+        karaokeButton = null;
     }
 
     public interface PlaybackControls {
@@ -588,6 +606,10 @@ public class LyricsDialogFragment extends DialogFragment {
         int getDurationMs();
 
         void seekTo(int positionMs);
+
+        boolean isKaraokeEnabled();
+
+        void toggleKaraoke(Song selectedSong);
 
         void togglePlayback(Song selectedSong, ArrayList<Song> selectedQueue, int selectedIndex);
 

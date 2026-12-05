@@ -79,6 +79,11 @@ public class SenseOfSilenceActivity extends AppCompatActivity
                         final int position,
                         long id
                 ) {
+                    if (position >= 0 && position < songs.size()
+                            && !sameSong(musicPlayerActivity.getCurrentSong(), songs.get(position))
+                            && songAdapter != null) {
+                        songAdapter.setKaraokeEnabled(false, null);
+                    }
                     musicPlayerActivity.onFirstClick(
                             view,
                             position,
@@ -104,6 +109,7 @@ public class SenseOfSilenceActivity extends AppCompatActivity
     MusicPlayerActivity musicPlayerActivity;
     private SenseOfSilenceViewModel viewModel;
     private ListView listView;
+    private SongAdapter songAdapter;
     private String pendingWidgetAudioLink;
     private boolean pendingAutoPlay;
     private boolean pendingOpenLyrics;
@@ -129,6 +135,14 @@ public class SenseOfSilenceActivity extends AppCompatActivity
             pendingOpenLyrics = getIntent().getBooleanExtra(EXTRA_OPEN_LYRICS, false);
         }
         SongAdapter adapter = initView(intentAlbum);
+        songAdapter = adapter;
+        songAdapter.setKaraokeEnabled(
+                musicPlayerActivity.isKaraokeEnabled(),
+                musicPlayerActivity.getCurrentSong()
+        );
+        songAdapter.setOnKaraokeClickListener(song ->
+                toggleKaraokeFromList(song)
+        );
         adapter.setOnLyricsClickListener((song, position) ->
                 LyricsDialogFragment.newInstance(song, new ArrayList<>(songs), position)
                         .show(getSupportFragmentManager(), LyricsDialogFragment.TAG)
@@ -141,6 +155,57 @@ public class SenseOfSilenceActivity extends AppCompatActivity
 
         // Create and set up the {@link AudioManager} to request audio focus
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+    }
+
+    private void toggleKaraokeFromList(Song song) {
+        int index = -1;
+        for (int i = 0; i < songs.size(); i++) {
+            if (sameSong(songs.get(i), song)) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) {
+            return;
+        }
+
+        if (musicPlayerActivity.hasPlayer()
+                && sameSong(musicPlayerActivity.getCurrentSong(), song)) {
+            musicPlayerActivity.toggleKaraoke(
+                    this,
+                    song,
+                    () -> songAdapter.setKaraokeEnabled(
+                            musicPlayerActivity.isKaraokeEnabled(),
+                            musicPlayerActivity.getCurrentSong()
+                    )
+            );
+            return;
+        }
+
+        View row = findVisibleSongRow(song, index);
+        if (row == null) {
+            FrameLayout detachedRow = new FrameLayout(this);
+            ImageView playButton = new ImageView(this);
+            playButton.setId(R.id.iv_btn_play);
+            detachedRow.addView(playButton, new FrameLayout.LayoutParams(1, 1));
+            ProgressBar loading = new ProgressBar(this);
+            loading.setId(R.id.loading_spinner);
+            detachedRow.addView(loading, new FrameLayout.LayoutParams(1, 1));
+            row = detachedRow;
+        }
+
+        musicPlayerActivity.playInKaraokeMode(
+                row,
+                index,
+                onAudioFocusChangeListener,
+                completionListener,
+                secondClickListener,
+                listView,
+                songs,
+                audioManager,
+                this,
+                () -> songAdapter.setKaraokeEnabled(true, song)
+        );
     }
 
     @Override
@@ -181,6 +246,27 @@ public class SenseOfSilenceActivity extends AppCompatActivity
     @Override
     public void seekTo(int positionMs) {
         musicPlayerActivity.seekTo(positionMs);
+    }
+
+    @Override
+    public boolean isKaraokeEnabled() {
+        return musicPlayerActivity.isKaraokeEnabled();
+    }
+
+    @Override
+    public void toggleKaraoke(Song selectedSong) {
+        musicPlayerActivity.toggleKaraoke(
+                this,
+                selectedSong,
+                () -> {
+                    if (songAdapter != null) {
+                        songAdapter.setKaraokeEnabled(
+                                musicPlayerActivity.isKaraokeEnabled(),
+                                musicPlayerActivity.getCurrentSong()
+                        );
+                    }
+                }
+        );
     }
 
     @Override

@@ -18,6 +18,9 @@ import io.github.turskyi.domain.entities.pojo.Song;
 
 public class SongAdapter extends ArrayAdapter<Song> {
     private OnLyricsClickListener lyricsClickListener;
+    private OnKaraokeClickListener karaokeClickListener;
+    private boolean karaokeEnabled;
+    private Song karaokeSong;
 
     /**
      * Resource ID for the background color for this list of songs
@@ -26,6 +29,16 @@ public class SongAdapter extends ArrayAdapter<Song> {
 
     public void setOnLyricsClickListener(OnLyricsClickListener listener) {
         lyricsClickListener = listener;
+    }
+
+    public void setOnKaraokeClickListener(OnKaraokeClickListener listener) {
+        karaokeClickListener = listener;
+    }
+
+    public void setKaraokeEnabled(boolean enabled, Song song) {
+        karaokeEnabled = enabled;
+        karaokeSong = enabled ? song : null;
+        notifyDataSetChanged();
     }
 
     public SongAdapter(Activity context, int colorResourceId) {
@@ -83,9 +96,41 @@ public class SongAdapter extends ArrayAdapter<Song> {
             lyricsButton.setVisibility(View.GONE);
             lyricsButton.setOnClickListener(null);
         }
+        ImageView karaokeButton = listItemView.findViewById(R.id.iv_btn_karaoke);
+        if (currentSong.hasInstrumental()) {
+            karaokeButton.setVisibility(View.VISIBLE);
+            boolean isCurrentKaraokeSong = karaokeEnabled
+                    && karaokeSong != null
+                    && karaokeSong.getAudioLink() != null
+                    && karaokeSong.getAudioLink().equals(currentSong.getAudioLink());
+            karaokeButton.setSelected(isCurrentKaraokeSong);
+            karaokeButton.setAlpha(isCurrentKaraokeSong ? 1f : 0.55f);
+            karaokeButton.setOnClickListener(v -> {
+                if (karaokeClickListener != null) {
+                    karaokeClickListener.onKaraokeClick(currentSong);
+                }
+            });
+        } else {
+            karaokeButton.setVisibility(View.GONE);
+            karaokeButton.setOnClickListener(null);
+        }
+        View textContainer = listItemView.findViewById(R.id.text_container);
+        if (textContainer.getLayoutParams() instanceof android.widget.RelativeLayout.LayoutParams) {
+            android.widget.RelativeLayout.LayoutParams textParams =
+                    (android.widget.RelativeLayout.LayoutParams) textContainer.getLayoutParams();
+            float density = getContext().getResources().getDisplayMetrics().density;
+            int reservedWidth = (int) ((16f + 24f) * density);
+            if (lyricsButton.getVisibility() == View.VISIBLE) {
+                reservedWidth += (int) (32f * density);
+            }
+            if (karaokeButton.getVisibility() == View.VISIBLE) {
+                reservedWidth += (int) (32f * density);
+            }
+            textParams.setMarginEnd(reservedWidth);
+            textContainer.setLayoutParams(textParams);
+        }
 
         // Set the theme color for the list item
-        View textContainer = listItemView.findViewById(R.id.text_container);
         // Find the color that the resource ID maps to
         int color = ContextCompat.getColor(getContext(), colorResourceId);
         //Set the background color of the text container View
@@ -97,5 +142,9 @@ public class SongAdapter extends ArrayAdapter<Song> {
 
     public interface OnLyricsClickListener {
         void onLyricsClick(Song song, int position);
+    }
+
+    public interface OnKaraokeClickListener {
+        void onKaraokeClick(Song song);
     }
 }
