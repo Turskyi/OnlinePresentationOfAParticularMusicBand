@@ -22,6 +22,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import com.music.android.sensilence.R;
 import com.music.android.sensilence.databinding.ActivityMainBinding;
 import com.music.android.sensilence.features.widget.AlbumDiscoveryWidgetProvider;
+import com.music.android.sensilence.features.widget.LyricQuoteWidgetProvider;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import io.github.turskyi.domain.entities.enums.Band;
@@ -123,11 +124,23 @@ public class MainActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             AppWidgetManager appWidgetManager = getSystemService(AppWidgetManager.class);
             if (appWidgetManager != null && appWidgetManager.isRequestPinAppWidgetSupported()) {
-                appWidgetManager.requestPinAppWidget(
-                        new ComponentName(this, AlbumDiscoveryWidgetProvider.class),
-                        null,
-                        null
-                );
+                CharSequence[] options = {
+                        getString(R.string.widget_option_albums),
+                        getString(R.string.widget_option_lyric)
+                };
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.choose_widget)
+                        .setItems(options, (dialog, which) -> {
+                            Class<?> providerClass = which == 1
+                                    ? LyricQuoteWidgetProvider.class
+                                    : AlbumDiscoveryWidgetProvider.class;
+                            appWidgetManager.requestPinAppWidget(
+                                    new ComponentName(this, providerClass),
+                                    null,
+                                    null
+                            );
+                        })
+                        .show();
                 return;
             }
         }
@@ -165,6 +178,7 @@ public class MainActivity extends AppCompatActivity {
                     } else if (chosenIndex[0] == 2) {
                         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"));
                     }
+                    LyricQuoteWidgetProvider.refreshAll(this);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();

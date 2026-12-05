@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:versionCode="25"
-    android:versionName="1.2.5">
+    android:versionCode="26"
+    android:versionName="1.2.6">
 
     <queries>
         <!-- Browser query
-        (for "intent.resolveActivity(activity.getPackageManager()) in MusicPlayerActivity" -->
+        (for "intent.resolveActivity(activity.getPackageManager()) in
+        MusicPlayerActivity"
+        -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
@@ -95,6 +97,21 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/album_discovery_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.widget.LyricQuoteWidgetProvider"
+            android:exported="true"
+            android:label="@string/lyric_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="com.music.android.sensilence.ACTION_SHUFFLE_LYRIC_QUOTE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lyric_quote_widget_info" />
         </receiver>
 
         <!-- [START firebase_service] -->

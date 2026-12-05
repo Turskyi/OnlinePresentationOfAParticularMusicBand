@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/lyrics_dialog_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="12dp">
+
+        <FrameLayout
+            android:id="@+id/lyrics_drag_area"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:contentDescription="@string/lyrics_drag_to_close">
+
+            <View
+                android:layout_width="36dp"
+                android:layout_height="3dp"
+                android:layout_gravity="center"
+                android:background="#777777" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/lyrics_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@android:color/white"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    tools:text="Безодня" />
+
+                <TextView
+                    android:id="@+id/lyrics_header_author"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="#BDBDBD"
+                    android:textSize="13sp"
+                    tools:text="@string/lyrics_author_label" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/lyrics_close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/lyrics_close_description"
+                android:padding="12dp"
+                android:src="@drawable/ic_lyrics_close"
+                app:tint="@android:color/white" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp">
+
+        <TextView
+            android:id="@+id/lyrics_font_smaller"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/lyrics_font_smaller_description"
+            android:gravity="center"
+            android:text="@string/lyrics_font_smaller"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/lyrics_auto_scroll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/lyrics_auto_scroll"
+            app:showText="false"
+            app:thumbTint="@color/switch_thumb_color"
+            app:trackTint="@color/switch_track_color" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/lyrics_auto_scroll"
+            android:textColor="#E0E0E0"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/lyrics_font_larger"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/lyrics_font_larger_description"
+            android:gravity="center"
+            android:text="@string/lyrics_font_larger"
+            android:textColor="@android:color/white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/lyrics_scroll_view"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="ifContentScrolls"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:scrollbars="vertical">
+
+        <TextView
+            android:id="@+id/lyrics_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans"
+            android:gravity="start"
+            android:lineSpacingExtra="0dp"
+            android:lineSpacingMultiplier="1.6"
+            android:paddingTop="20dp"
+            android:paddingBottom="24dp"
+            android:textColor="@android:color/white"
+            android:textSize="22sp"
+            tools:text="Рядки пісні" />
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#111111"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="4dp">
+
+        <TextView
+            android:id="@+id/lyrics_footer_author"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp"
+            android:textColor="#9E9E9E"
+            android:textSize="12sp"
+            tools:text="@string/lyrics_author_label" />
+
+        <TextView
+            android:id="@+id/lyrics_play_selected"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:text="@string/lyrics_play_this_song"
+            android:textColor="@color/colorAccent"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/lyrics_mini_player_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="Безодня" />
+
+        <SeekBar
+            android:id="@+id/lyrics_progress"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:contentDescription="@string/lyrics_progress_description"
+            android:max="1000"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/lyrics_previous"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/lyrics_previous_description"
+                android:padding="12dp"
+                android:src="@drawable/ic_skip_previous"
+                app:tint="@android:color/white" />
+
+            <ImageButton
+                android:id="@+id/lyrics_play_pause"
+                android:layout_width="56dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/lyrics_play_description"
+                android:padding="12dp"
+                android:src="@drawable/ic_play_arrow"
+                app:tint="@android:color/white" />
+
+            <ImageButton
+                android:id="@+id/lyrics_next"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/lyrics_next_description"
+                android:padding="12dp"
+                android:src="@drawable/ic_skip_next"
+                app:tint="@android:color/white" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

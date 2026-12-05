@@ -191,4 +191,12 @@
     <string name="image_pwm" translatable="false">
         https://dl.dropboxusercontent.com/s/2dffvikunch56vs/pwm.webp?dl=1
     </string>
+
+    <string name="content_description_lyrics" tools:keep="@string/content_description_lyrics">lyrics</string>
+    <string name="content_description_karaoke" tools:keep="@string/content_description_karaoke">Karaoke lyrics</string>
+    <string name="lyrics_author_label">Слова: Євген Довгий</string>
+    <string name="author_alesia">Музика: Ігор Лученок, слова: А. Кулешов</string>
+    <string name="author_japanese_zombie">Слова: Євген Довгий, переклад японською: Edward Grebenkin</string>
+    <string name="author_pleasure_was_mine" translatable="false">Zigmund Afraid feat. The Anix</string>
+    <string name="auto_scroll">Auto-scroll</string>
 </resources>

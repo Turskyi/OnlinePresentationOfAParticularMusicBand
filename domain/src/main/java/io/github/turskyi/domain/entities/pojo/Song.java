@@ -1,12 +1,13 @@
 package io.github.turskyi.domain.entities.pojo;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
  * {@link Song} represents an album song that the user wants to listen.
  * It contains a Name of the song from the album and a  song from that album.
  */
-public class Song {
+public class Song implements Serializable {
     private static final int NO_IMAGE_ID = -1;
     private static final String NO_IMAGE_LINK_PROVIDED = "";
     /**
@@ -33,6 +34,19 @@ public class Song {
      * Audio resource for the song
      */
     private final String audioLink;
+    private final String lyrics;
+    private final String author;
+    private final String sourceUrl;
+
+    public Song(String nameOfTheBand,
+                String album,
+                String songName,
+                int imageResourceId,
+                String imageResource,
+                String audioLink
+    ) {
+        this(nameOfTheBand, album, songName, imageResourceId, imageResource, audioLink, null, null, null);
+    }
 
     /**
      * Create a new Song object.
@@ -46,7 +60,10 @@ public class Song {
                 String songName,
                 int imageResourceId,
                 String imageResource,
-                String audioLink
+                String audioLink,
+                String lyrics,
+                String author,
+                String sourceUrl
     ) {
         this.songName = songName;
         this.nameOfTheBand = nameOfTheBand;
@@ -54,6 +71,9 @@ public class Song {
         this.audioLink = audioLink;
         this.imageResourceId = imageResourceId;
         this.imageResource = imageResource;
+        this.lyrics = lyrics;
+        this.author = author;
+        this.sourceUrl = sourceUrl;
     }
 
     /**
@@ -101,5 +121,18 @@ public class Song {
      */
     public String getAudioLink() {
         return audioLink;
+    }
+
+    public String getLyrics() {
+        return lyrics;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    @SuppressWarnings("unused")
+    public String getSourceUrl() {
+        return sourceUrl;
     }
 }

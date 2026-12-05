@@ -25,15 +25,20 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 import javax.inject.Inject;
+import javax.inject.Singleton;
 
 import io.github.turskyi.domain.entities.pojo.Song;
 
+@Singleton
 public class MusicPlayerActivity extends AppCompatActivity {
     private static final String TAG = MusicPlayerActivity.class.getSimpleName();
     private final Object mediaPlayerLock = new Object();
     private MediaPlayer mediaPlayer;
     private ImageView imageView;
     private ProgressBar progressBar;
+    private ArrayList<Song> currentQueue = new ArrayList<>();
+    private int currentQueuePosition = -1;
+    private Song currentSong;
     private volatile boolean isPreparing = false;
 
     @Inject
@@ -49,108 +54,10 @@ public class MusicPlayerActivity extends AppCompatActivity {
         releaseMediaPlayer();
     }
 
-    public void onFirstClick(
-            final View view,
-            final int position,
-            final AudioManager.OnAudioFocusChangeListener onAudioFocusChangeListener,
-            final MediaPlayer.OnCompletionListener mCompletionListener,
-            final AdapterView.OnItemClickListener secondClickListener,
-            final ListView listView,
-            final ArrayList<Song> songs,
-            final AudioManager audioManager,
-            final Activity activity
-    ) {
-        if (isPreparing) {
-            return;
-        }
-        synchronized (mediaPlayerLock) {
-            if (mediaPlayer != null && imageView == view.findViewById(
-                    R.id.iv_btn_play
-            )) {
-                play(
-                        view,
-                        progressBar,
-                        mediaPlayer,
-                        mCompletionListener,
-                        secondClickListener,
-                        listView
-                );
-            } else {
-                progressBar = view.findViewById(R.id.loading_spinner);
-                if (progressBar != null) {
-                    progressBar.setVisibility(View.VISIBLE);
-                }
-                isPreparing = true;
-                new Thread(() -> {
-                    //do time-consuming operations
-                    try {
-                        if (isOnline()) {
-                            //Get the {@link Song} object at the given
-                            // position the user clicked on
-                            final Song song = songs.get(position);
-                            //Request audio focus for playback
-                            int result = requestAudioFocus(
-                                    audioManager,
-                                    onAudioFocusChangeListener
-                            );
-                            if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-                                //We have an audio focus now.
-
-/*                Create and set up the {@link MedeaPlayer} for the audio resource associated
-                with the current song */
-                                String url;
-                                url = song.getAudioLink(); // your URL here
-                                final MediaPlayer mp = new MediaPlayer();
-                                mp.setAudioAttributes(
-                                        createMediaAudioAttributes()
-                                );
-                                try {
-                                    mp.setDataSource(url);
-                                    // "mediaPlayer.prepare" might take long!
-                                    // (for buffering, etc)
-                                    mp.prepare();
-
-                                    synchronized (mediaPlayerLock) {
-                                        /* Release the media player if it
-                                         * currently exists because we are
-                                         * about to play a different sound
-                                         * file. */
-                                        releaseMediaPlayer();
-                                        mediaPlayer = mp;
-                                    }
-                                    play(
-                                            view,
-                                            progressBar,
-                                            mp,
-                                            mCompletionListener,
-                                            secondClickListener,
-                                            listView
-                                    );
-                                } catch (IOException |
-                                         IllegalStateException e) {
-                                    mp.release();
-                                    errorAlert(song, activity);
-                                }
-                            }
-                        } else {
-                            activity.runOnUiThread(() -> {
-                                Toast.makeText(
-                                        activity, getString(
-                                                R.string.error_no_internet
-                                        ),
-                                        Toast.LENGTH_LONG
-                                ).show();
-                                if (progressBar != null) {
-                                    progressBar.setVisibility(View.INVISIBLE);
-                                }
-                            });
-                        }
-                    } finally {
-                        isPreparing = false;
-                    }
-                }).start();
-            }
-        }
+    private static boolean isSameSong(Song first, Song second) {
+        return first != null && second != null
+                && first.getAudioLink() != null
+                && first.getAudioLink().equals(second.getAudioLink());
     }
 
     public void onSecondClick(
@@ -200,6 +107,219 @@ public class MusicPlayerActivity extends AppCompatActivity {
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build();
+    }
+
+    public void onFirstClick(
+            final View view,
+            final int position,
+            final AudioManager.OnAudioFocusChangeListener onAudioFocusChangeListener,
+            final MediaPlayer.OnCompletionListener mCompletionListener,
+            final AdapterView.OnItemClickListener secondClickListener,
+            final ListView listView,
+            final ArrayList<Song> songs,
+            final AudioManager audioManager,
+            final Activity activity
+    ) {
+        if (position < 0 || position >= songs.size()) {
+            return;
+        }
+
+        final Song requestedSong = songs.get(position);
+        synchronized (mediaPlayerLock) {
+            if (isPreparing) {
+                return;
+            }
+
+            if (mediaPlayer != null && isSameSong(currentSong, requestedSong)) {
+                currentQueue = new ArrayList<>(songs);
+                currentQueuePosition = position;
+                if (mediaPlayer.isPlaying()) {
+                    mediaPlayer.pause();
+                    if (imageView != null) {
+                        imageView.setImageResource(R.drawable.ic_play_arrow);
+                    }
+                } else {
+                    ProgressBar rowProgressBar = view.findViewById(R.id.loading_spinner);
+                    play(
+                            view,
+                            rowProgressBar,
+                            mediaPlayer,
+                            mCompletionListener,
+                            secondClickListener,
+                            listView,
+                            activity
+                    );
+                }
+                return;
+            }
+
+            progressBar = view.findViewById(R.id.loading_spinner);
+            if (progressBar != null) {
+                progressBar.setVisibility(View.VISIBLE);
+            }
+            isPreparing = true;
+        }
+
+        new Thread(() -> {
+            try {
+                if (!isOnline()) {
+                    activity.runOnUiThread(() -> {
+                        Toast.makeText(
+                                activity,
+                                activity.getString(R.string.error_no_internet),
+                                Toast.LENGTH_LONG
+                        ).show();
+                        if (progressBar != null) {
+                            progressBar.setVisibility(View.INVISIBLE);
+                        }
+                    });
+                    return;
+                }
+
+                int result = requestAudioFocus(audioManager, onAudioFocusChangeListener);
+                if (result != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+                    activity.runOnUiThread(() -> {
+                        if (progressBar != null) {
+                            progressBar.setVisibility(View.INVISIBLE);
+                        }
+                    });
+                    return;
+                }
+
+                MediaPlayer nextPlayer = new MediaPlayer();
+                nextPlayer.setAudioAttributes(createMediaAudioAttributes());
+                try {
+                    nextPlayer.setDataSource(requestedSong.getAudioLink());
+                    nextPlayer.prepare();
+
+                    synchronized (mediaPlayerLock) {
+                        releaseMediaPlayer();
+                        mediaPlayer = nextPlayer;
+                        currentSong = requestedSong;
+                        currentQueue = new ArrayList<>(songs);
+                        currentQueuePosition = position;
+                    }
+
+                    play(
+                            view,
+                            progressBar,
+                            nextPlayer,
+                            mCompletionListener,
+                            secondClickListener,
+                            listView,
+                            activity
+                    );
+                } catch (IOException | IllegalStateException e) {
+                    nextPlayer.release();
+                    errorAlert(requestedSong, activity);
+                }
+            } finally {
+                isPreparing = false;
+            }
+        }).start();
+    }
+
+    public Song getCurrentSong() {
+        synchronized (mediaPlayerLock) {
+            return currentSong;
+        }
+    }
+
+    public ArrayList<Song> getCurrentQueue() {
+        synchronized (mediaPlayerLock) {
+            return new ArrayList<>(currentQueue);
+        }
+    }
+
+    public int getCurrentQueuePosition() {
+        synchronized (mediaPlayerLock) {
+            return currentQueuePosition;
+        }
+    }
+
+    public boolean hasPlayer() {
+        synchronized (mediaPlayerLock) {
+            return mediaPlayer != null;
+        }
+    }
+
+    public boolean isPlaying() {
+        synchronized (mediaPlayerLock) {
+            try {
+                return mediaPlayer != null && mediaPlayer.isPlaying();
+            } catch (IllegalStateException ignored) {
+                return false;
+            }
+        }
+    }
+
+    public int getCurrentPositionMs() {
+        synchronized (mediaPlayerLock) {
+            try {
+                return mediaPlayer == null ? 0 : mediaPlayer.getCurrentPosition();
+            } catch (IllegalStateException ignored) {
+                return 0;
+            }
+        }
+    }
+
+    public int getDurationMs() {
+        synchronized (mediaPlayerLock) {
+            try {
+                return mediaPlayer == null ? 0 : mediaPlayer.getDuration();
+            } catch (IllegalStateException ignored) {
+                return 0;
+            }
+        }
+    }
+
+    public void seekTo(int positionMs) {
+        synchronized (mediaPlayerLock) {
+            if (mediaPlayer != null) {
+                try {
+                    mediaPlayer.seekTo(positionMs);
+                } catch (IllegalStateException ignored) {
+                    // The player may be preparing or already released.
+                }
+            }
+        }
+    }
+
+    public void togglePlayback(
+            Activity activity,
+            ListView listView,
+            AdapterView.OnItemClickListener firstClickListener,
+            AdapterView.OnItemClickListener secondClickListener
+    ) {
+        final boolean showPauseIcon;
+        synchronized (mediaPlayerLock) {
+            if (mediaPlayer == null) {
+                return;
+            }
+            try {
+                if (mediaPlayer.isPlaying()) {
+                    mediaPlayer.pause();
+                    showPauseIcon = false;
+                } else {
+                    mediaPlayer.start();
+                    showPauseIcon = true;
+                }
+            } catch (IllegalStateException ignored) {
+                // The player may finish while the lyrics controls are pressed.
+                return;
+            }
+        }
+
+        activity.runOnUiThread(() -> {
+            if (imageView != null) {
+                imageView.setImageResource(
+                        showPauseIcon ? R.drawable.ic_pause : R.drawable.ic_play_arrow
+                );
+            }
+            listView.setOnItemClickListener(
+                    showPauseIcon ? secondClickListener : firstClickListener
+            );
+        });
     }
 
     /**
@@ -264,10 +384,11 @@ public class MusicPlayerActivity extends AppCompatActivity {
             MediaPlayer mMediaPlayer,
             MediaPlayer.OnCompletionListener mCompletionListener,
             Object secondClickListener,
-            AdapterView<?> listView
+            AdapterView<?> listView,
+            Activity activity
     ) {
         mMediaPlayer.start();
-        runOnUiThread(() -> {
+        activity.runOnUiThread(() -> {
             if (progressBar != null) {
                 progressBar.setVisibility(View.INVISIBLE);
             }
@@ -306,54 +427,40 @@ public class MusicPlayerActivity extends AppCompatActivity {
 
     private void errorAlert(final Song song, final Activity activity) {
         activity.runOnUiThread(() -> {
-
-            AlertDialog lastDialog =
-                    new AlertDialog.Builder(activity)
-                            .setTitle(getString(R.string.alert_error_title))
-                            .setMessage(getString(R.string.alert_error_message))
-                            .setCancelable(false)
-                            .setPositiveButton(getString(R.string.yes), (
-                                    dialog,
-                                    which
-                            ) -> {
-                                Intent intent = new Intent(
-                                        Intent.ACTION_SENDTO,
-                                        Uri.fromParts(
-                                                getString(R.string.scheme_mailto),
-                                                getString(R.string.email),
-                                                /* Gets the decoded fragment
-                                                part of this URI,
-                                                 * everything after the '#',
-                                                 null if undefined. */
-                                                null
-                                        )
-                                );
-                                intent.putExtra(
-                                        Intent.EXTRA_SUBJECT,
-                                        getString(R.string.error_message_intro)
-                                                + song.getNameOfTheSong()
-                                );
-                                if (intent.resolveActivity(
-                                        activity.getPackageManager()
-                                ) != null) {
-                                    activity.startActivity(intent);
-                                }
-                            }).setNegativeButton(
-                                    getString(R.string.no),
-                                    (dialog, id) -> {
-                                        Toast.makeText(
-                                                activity,
-                                                getString(R.string.error_message_try_tomorrow),
-                                                Toast.LENGTH_SHORT
-                                        ).show();
-                                        dialog.cancel();
-                                        Intent newIntent = new Intent(
-                                                activity,
-                                                activity.getClass()
-                                        );
-                                        activity.startActivity(newIntent);
-                                    }).create();
-            lastDialog.show();
+            AlertDialog dialog = new AlertDialog.Builder(activity)
+                    .setTitle(activity.getString(R.string.alert_error_title))
+                    .setMessage(activity.getString(R.string.alert_error_message))
+                    .setCancelable(false)
+                    .setPositiveButton(activity.getString(R.string.yes), (errorDialog, which) -> {
+                        Intent intent = new Intent(
+                                Intent.ACTION_SENDTO,
+                                Uri.fromParts(
+                                        activity.getString(R.string.scheme_mailto),
+                                        activity.getString(R.string.email),
+                                        null
+                                )
+                        );
+                        intent.putExtra(
+                                Intent.EXTRA_SUBJECT,
+                                activity.getString(R.string.error_message_intro)
+                                        + song.getNameOfTheSong()
+                        );
+                        if (intent.resolveActivity(activity.getPackageManager()) != null) {
+                            activity.startActivity(intent);
+                        }
+                    })
+                    .setNegativeButton(activity.getString(R.string.no), (errorDialog, id) -> {
+                        Toast.makeText(
+                                activity,
+                                activity.getString(R.string.error_message_try_tomorrow),
+                                Toast.LENGTH_SHORT
+                        ).show();
+                        errorDialog.cancel();
+                        Intent newIntent = new Intent(activity, activity.getClass());
+                        activity.startActivity(newIntent);
+                    })
+                    .create();
+            dialog.show();
         });
     }
 }

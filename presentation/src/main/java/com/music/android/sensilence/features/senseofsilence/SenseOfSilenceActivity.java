@@ -15,10 +15,14 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.IntentCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -36,23 +40,18 @@ import io.github.turskyi.domain.entities.enums.Album;
 import io.github.turskyi.domain.entities.pojo.Song;
 
 @AndroidEntryPoint
-public class SenseOfSilenceActivity extends AppCompatActivity {
-    @Inject
-    MusicPlayerActivity musicPlayerActivity;
-    private SenseOfSilenceViewModel viewModel;
-    private ListView listView;
-    protected MediaPlayer mediaPlayer;
-
-    /**
-     * Handles audio focus when playing a sound file
-     */
-    private AudioManager audioManager;
-
+public class SenseOfSilenceActivity extends AppCompatActivity
+        implements LyricsDialogFragment.PlaybackControls {
+    public static final String EXTRA_AUTO_PLAY_AUDIO_LINK =
+            "com.music.android.sensilence.EXTRA_AUTO_PLAY_AUDIO_LINK";
+    public static final String EXTRA_SHOULD_AUTO_PLAY =
+            "com.music.android.sensilence.EXTRA_SHOULD_AUTO_PLAY";
+    public static final String EXTRA_OPEN_LYRICS =
+            "com.music.android.sensilence.EXTRA_OPEN_LYRICS";
     /**
      * Creating an empty array of songs
      */
     private final ArrayList<Song> songs = new ArrayList<>();
-
     private final AudioManager.OnAudioFocusChangeListener onAudioFocusChangeListener =
             new AudioManager.OnAudioFocusChangeListener() {
                 @Override
@@ -60,7 +59,6 @@ public class SenseOfSilenceActivity extends AppCompatActivity {
                     musicPlayerActivity.onFocusChange(focusChange, mediaPlayer);
                 }
             };
-
     /**
      * This listener gets triggered when the {@link MediaPlayer} has completed
      * playing the audio file.
@@ -72,7 +70,6 @@ public class SenseOfSilenceActivity extends AppCompatActivity {
                     musicPlayerActivity.releaseMediaPlayer();
                 }
             };
-
     private final AdapterView.OnItemClickListener firstClickListener =
             new AdapterView.OnItemClickListener() {
                 @Override
@@ -95,7 +92,6 @@ public class SenseOfSilenceActivity extends AppCompatActivity {
                     );
                 }
             };
-
     private final AdapterView.OnItemClickListener secondClickListener =
             new AdapterView.OnItemClickListener() {
                 @Override
@@ -103,13 +99,40 @@ public class SenseOfSilenceActivity extends AppCompatActivity {
                     musicPlayerActivity.onSecondClick(firstClickListener, listView);
                 }
             };
+    protected MediaPlayer mediaPlayer;
+    @Inject
+    MusicPlayerActivity musicPlayerActivity;
+    private SenseOfSilenceViewModel viewModel;
+    private ListView listView;
+    private String pendingWidgetAudioLink;
+    private boolean pendingAutoPlay;
+    private boolean pendingOpenLyrics;
+    /**
+     * Handles audio focus when playing a sound file
+     */
+    private AudioManager audioManager;
+
+    private static boolean sameSong(Song first, Song second) {
+        return first != null && second != null
+                && first.getAudioLink() != null
+                && first.getAudioLink().equals(second.getAudioLink());
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         viewModel = new ViewModelProvider(this).get(SenseOfSilenceViewModel.class);
-        Album intentAlbum = (Album) getIntent().getSerializableExtra(EXTRA_ALBUM);
+        Album intentAlbum = IntentCompat.getSerializableExtra(getIntent(), EXTRA_ALBUM, Album.class);
+        if (savedInstanceState == null) {
+            pendingWidgetAudioLink = getIntent().getStringExtra(EXTRA_AUTO_PLAY_AUDIO_LINK);
+            pendingAutoPlay = getIntent().getBooleanExtra(EXTRA_SHOULD_AUTO_PLAY, false);
+            pendingOpenLyrics = getIntent().getBooleanExtra(EXTRA_OPEN_LYRICS, false);
+        }
         SongAdapter adapter = initView(intentAlbum);
+        adapter.setOnLyricsClickListener((song, position) ->
+                LyricsDialogFragment.newInstance(song, new ArrayList<>(songs), position)
+                        .show(getSupportFragmentManager(), LyricsDialogFragment.TAG)
+        );
 
         initObservers(intentAlbum, adapter);
 
@@ -118,6 +141,151 @@ public class SenseOfSilenceActivity extends AppCompatActivity {
 
         // Create and set up the {@link AudioManager} to request audio focus
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+    }
+
+    @Override
+    public Song getCurrentSong() {
+        return musicPlayerActivity.getCurrentSong();
+    }
+
+    @Override
+    public ArrayList<Song> getCurrentQueue() {
+        return musicPlayerActivity.getCurrentQueue();
+    }
+
+    @Override
+    public int getCurrentQueuePosition() {
+        return musicPlayerActivity.getCurrentQueuePosition();
+    }
+
+    @Override
+    public boolean hasPlayer() {
+        return musicPlayerActivity.hasPlayer();
+    }
+
+    @Override
+    public boolean isPlaying() {
+        return musicPlayerActivity.isPlaying();
+    }
+
+    @Override
+    public int getCurrentPositionMs() {
+        return musicPlayerActivity.getCurrentPositionMs();
+    }
+
+    @Override
+    public int getDurationMs() {
+        return musicPlayerActivity.getDurationMs();
+    }
+
+    @Override
+    public void seekTo(int positionMs) {
+        musicPlayerActivity.seekTo(positionMs);
+    }
+
+    @Override
+    public void togglePlayback(
+            Song selectedSong,
+            ArrayList<Song> selectedQueue,
+            int selectedIndex
+    ) {
+        Song currentSong = musicPlayerActivity.getCurrentSong();
+        if (musicPlayerActivity.hasPlayer() && sameSong(currentSong, selectedSong)) {
+            musicPlayerActivity.togglePlayback(
+                    this,
+                    listView,
+                    firstClickListener,
+                    secondClickListener
+            );
+        } else {
+            playSongFromLyrics(selectedSong, selectedQueue, selectedIndex);
+        }
+    }
+
+    @Override
+    public void playSong(Song song, ArrayList<Song> queue, int index) {
+        playSongFromLyrics(song, queue, index);
+    }
+
+    @Override
+    public Song skipSong(
+            int direction,
+            ArrayList<Song> fallbackQueue,
+            int fallbackIndex
+    ) {
+        boolean hasPlayer = musicPlayerActivity.hasPlayer();
+        ArrayList<Song> queue = hasPlayer
+                ? musicPlayerActivity.getCurrentQueue()
+                : new ArrayList<>(fallbackQueue);
+        int currentIndex = hasPlayer
+                ? musicPlayerActivity.getCurrentQueuePosition()
+                : fallbackIndex;
+        if (queue.isEmpty() || currentIndex < 0 || currentIndex >= queue.size()) {
+            return null;
+        }
+
+        int nextIndex = currentIndex + direction;
+        if (nextIndex < 0 || nextIndex >= queue.size()) {
+            return null;
+        }
+
+        Song nextSong = queue.get(nextIndex);
+        playSongFromLyrics(nextSong, queue, nextIndex);
+        return nextSong;
+    }
+
+    private void playSongFromLyrics(Song song, ArrayList<Song> queue, int index) {
+        if (queue == null || queue.isEmpty()) {
+            queue = new ArrayList<>();
+            queue.add(song);
+            index = 0;
+        } else if (index < 0 || index >= queue.size()
+                || !sameSong(queue.get(index), song)) {
+            queue = new ArrayList<>(queue);
+            queue.add(song);
+            index = queue.size() - 1;
+        }
+
+        View row = findVisibleSongRow(song, index);
+        if (row == null) {
+            FrameLayout detachedRow = new FrameLayout(this);
+            ImageView playButton = new ImageView(this);
+            playButton.setId(R.id.iv_btn_play);
+            detachedRow.addView(playButton, new FrameLayout.LayoutParams(1, 1));
+            ProgressBar loading = new ProgressBar(this);
+            loading.setId(R.id.loading_spinner);
+            detachedRow.addView(loading, new FrameLayout.LayoutParams(1, 1));
+            row = detachedRow;
+        }
+
+        musicPlayerActivity.onFirstClick(
+                row,
+                index,
+                onAudioFocusChangeListener,
+                completionListener,
+                secondClickListener,
+                listView,
+                queue,
+                audioManager,
+                this
+        );
+    }
+
+    private View findVisibleSongRow(Song song, int position) {
+        if (listView == null || listView.getAdapter() == null
+                || position < 0 || position >= listView.getAdapter().getCount()) {
+            return null;
+        }
+        Object item = listView.getAdapter().getItem(position);
+        if (!(item instanceof Song) || !sameSong((Song) item, song)) {
+            return null;
+        }
+
+        int childIndex = position - listView.getFirstVisiblePosition();
+        if (childIndex < 0 || childIndex >= listView.getChildCount()) {
+            return null;
+        }
+        return listView.getChildAt(childIndex);
     }
 
     @org.jetbrains.annotations.NotNull
@@ -197,6 +365,7 @@ public class SenseOfSilenceActivity extends AppCompatActivity {
                 songs.addAll(albumSongs);
             }
             adapter.addAll(songs);
+            handlePendingWidgetAction();
         };
         viewModel.getSongs(album).observe(this, songsObserver);
 
@@ -209,6 +378,50 @@ public class SenseOfSilenceActivity extends AppCompatActivity {
 
         // Observe the LiveData, passing in this activity as the LifecycleOwner and the observer.
         viewModel.getErrorMessage().observe(this, errorObserver);
+    }
+
+    private void handlePendingWidgetAction() {
+        if (pendingWidgetAudioLink == null) {
+            return;
+        }
+        String targetAudioLink = pendingWidgetAudioLink.trim();
+        boolean shouldAutoPlay = pendingAutoPlay;
+        boolean shouldOpenLyrics = pendingOpenLyrics;
+        pendingWidgetAudioLink = null;
+        pendingAutoPlay = false;
+        pendingOpenLyrics = false;
+
+        int targetIndex = -1;
+        for (int i = 0; i < songs.size(); i++) {
+            String songAudioLink = songs.get(i).getAudioLink();
+            if (songAudioLink != null && songAudioLink.trim().equals(targetAudioLink)) {
+                targetIndex = i;
+                break;
+            }
+        }
+        if (targetIndex < 0) {
+            return;
+        }
+
+        final int resolvedIndex = targetIndex;
+        final Song targetSong = songs.get(resolvedIndex);
+        listView.setSelection(resolvedIndex);
+
+        if (shouldAutoPlay) {
+            listView.post(() -> playSongFromLyrics(
+                    targetSong,
+                    new ArrayList<>(songs),
+                    resolvedIndex
+            ));
+        }
+        if (shouldOpenLyrics
+                && getSupportFragmentManager().findFragmentByTag(LyricsDialogFragment.TAG) == null) {
+            LyricsDialogFragment.newInstance(
+                    targetSong,
+                    new ArrayList<>(songs),
+                    resolvedIndex
+            ).show(getSupportFragmentManager(), LyricsDialogFragment.TAG);
+        }
     }
 
     /**
