@@ -14,8 +14,8 @@ buildscript {
 https://play.google.com/console/u/0/developers/8790223297246728168/app/4974045020812963921/releases/overview
 ]
 */
-        version_code = 27
-        version_name = "1.2.7"
+        version_code = libs.versions.appVersionCode.get()
+        version_name = libs.versions.appVersionName.get()
     }
     repositories {
         // Google's Maven repository
