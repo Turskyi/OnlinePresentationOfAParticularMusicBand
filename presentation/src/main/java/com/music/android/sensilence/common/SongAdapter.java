@@ -6,14 +6,17 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.music.android.sensilence.R;
 import com.music.android.sensilence.databinding.ItemListBinding;
+import com.music.android.sensilence.player.PlaybackController;
 
 import io.github.turskyi.domain.entities.pojo.Song;
 
@@ -24,8 +27,11 @@ public class SongAdapter extends ArrayAdapter<Song> {
     private final int colorResourceId;
     private OnLyricsClickListener lyricsClickListener;
     private OnKaraokeClickListener karaokeClickListener;
+    @Nullable
+    private Song currentPlaybackSong;
+    private boolean isPlaying;
+    private boolean isBuffering;
     private boolean karaokeEnabled;
-    private Song karaokeSong;
 
     public SongAdapter(Activity context, int colorResourceId) {
         /* Here, we initialize the ArrayAdapter's internal storage for the
@@ -47,9 +53,16 @@ public class SongAdapter extends ArrayAdapter<Song> {
         karaokeClickListener = listener;
     }
 
-    public void setKaraokeEnabled(boolean enabled, Song song) {
-        karaokeEnabled = enabled;
-        karaokeSong = enabled ? song : null;
+    public void setPlaybackState(
+            @Nullable Song song,
+            boolean playing,
+            boolean buffering,
+            boolean karaoke
+    ) {
+        this.currentPlaybackSong = song;
+        this.isPlaying = playing;
+        this.isBuffering = buffering;
+        this.karaokeEnabled = karaoke && song != null;
         notifyDataSetChanged();
     }
 
@@ -95,10 +108,28 @@ public class SongAdapter extends ArrayAdapter<Song> {
         if (currentSong.hasImage()) {
             // Set the ImageView to the image resource specified in the current
             // `Song`.
+            imageView.setVisibility(View.VISIBLE);
             imageView.setImageResource(currentSong.getImageResourceId());
         } else {
             imageView.setVisibility(View.GONE);
         }
+
+        boolean isCurrentSong = PlaybackController.isSameSong(currentPlaybackSong, currentSong);
+        ImageView playButton = listItemView.findViewById(R.id.iv_btn_play);
+        ProgressBar loadingSpinner = listItemView.findViewById(R.id.loading_spinner);
+        if (isCurrentSong && isBuffering) {
+            loadingSpinner.setVisibility(View.VISIBLE);
+            playButton.setVisibility(View.INVISIBLE);
+        } else {
+            loadingSpinner.setVisibility(View.INVISIBLE);
+            playButton.setVisibility(View.VISIBLE);
+            playButton.setImageResource(
+                    isCurrentSong && isPlaying
+                            ? R.drawable.ic_pause
+                            : R.drawable.ic_play_arrow
+            );
+        }
+
         ImageView lyricsButton = listItemView.findViewById(R.id.iv_btn_lyrics);
         if (currentSong.getLyrics() != null && !currentSong.getLyrics().isEmpty()) {
             lyricsButton.setVisibility(View.VISIBLE);
@@ -116,12 +147,7 @@ public class SongAdapter extends ArrayAdapter<Song> {
         );
         if (currentSong.hasInstrumental()) {
             karaokeButton.setVisibility(View.VISIBLE);
-            boolean isCurrentKaraokeSong = karaokeEnabled
-                    && karaokeSong != null
-                    && karaokeSong.getAudioLink() != null
-                    && karaokeSong.getAudioLink().equals(
-                    currentSong.getAudioLink()
-            );
+            boolean isCurrentKaraokeSong = karaokeEnabled && isCurrentSong;
             karaokeButton.setSelected(isCurrentKaraokeSong);
             karaokeButton.setAlpha(isCurrentKaraokeSong ? 1f : 0.55f);
             karaokeButton.setOnClickListener(v -> {

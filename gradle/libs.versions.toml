@@ -20,6 +20,7 @@ junit = "1.3.0"
 junitVersion = "4.13.2"
 kotlinStdlibJdk8 = "2.4.10"
 material = "1.14.0"
+media3 = "1.11.1"
 multidex = "2.0.1"
 perfPlugin = "2.0.2"
 room = "2.8.5"
@@ -53,6 +54,9 @@ hilt-core = { group = "com.google.dagger", name = "hilt-core", version.ref = "da
 junit = { group = "junit", name = "junit", version.ref = "junitVersion" }
 kotlin-stdlib-jdk8 = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib-jdk8", version.ref = "kotlinStdlibJdk8" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+media3-common = { group = "androidx.media3", name = "media3-common", version.ref = "media3" }
+media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3" }
 multidex = { group = "androidx.multidex", name = "multidex", version.ref = "multidex" }
 perf-plugin = { group = "com.google.firebase", name = "perf-plugin", version.ref = "perfPlugin" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }

@@ -3,10 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <queries>
-        <!-- Browser query
-        (for "intent.resolveActivity(activity.getPackageManager()) in
-        MusicPlayerActivity"
-        -->
+        <!-- Browser query for the error-report email action. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
@@ -16,6 +13,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE"
+        tools:ignore="ForegroundServicesPolicy" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
         android:name=".App"
@@ -81,7 +82,15 @@
             android:label="@string/band_sense_of_silence"
             android:parentActivityName="com.music.android.sensilence.features.home.MainActivity"
             android:theme="@style/SenseOfSilenceTheme" />
-        <activity android:name="com.music.android.sensilence.common.MusicPlayerActivity" />
+
+        <service
+            android:name=".player.PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
 
         <receiver
             android:name=".features.widget.AlbumDiscoveryWidgetProvider"
