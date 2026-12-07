@@ -118,6 +118,11 @@ dependencies {
     implementation libs.material
     implementation libs.viewpager2
 
+    // media playback (Jetpack Media3)
+    implementation libs.media3.exoplayer
+    implementation libs.media3.session
+    implementation libs.media3.common
+
     /* Allowing app to build and read multiple DEX files.
      * Avoids an error that indicates that the app has reached
      * the limit of the Android build architecture. */
