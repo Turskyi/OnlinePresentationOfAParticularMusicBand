@@ -12,9 +12,17 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.github.turskyi.data.R;
+import io.github.turskyi.data.local.AlbumDao;
+import io.github.turskyi.data.local.SongDao;
+import io.github.turskyi.data.local.entity.AlbumEntity;
+import io.github.turskyi.data.local.entity.SongEntity;
+import io.github.turskyi.data.remote.SensilenceApiService;
+import io.github.turskyi.data.remote.dto.AlbumDto;
+import io.github.turskyi.data.remote.dto.SongDto;
 import io.github.turskyi.domain.entities.enums.Album;
 import io.github.turskyi.domain.entities.pojo.Song;
 import io.github.turskyi.domain.repository.SongsRepository;
+import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Single;
 
 public class SongsRepositoryImpl implements SongsRepository {
@@ -22,10 +30,21 @@ public class SongsRepositoryImpl implements SongsRepository {
             "https://raw.githubusercontent.com/Turskyi/sensilence/main/public/audio/karaoke/";
 
     private final Context applicationContext;
+    private final SensilenceApiService apiService;
+    private final SongDao songDao;
+    private final AlbumDao albumDao;
 
     @Inject
-    SongsRepositoryImpl(@ApplicationContext Context context) {
+    SongsRepositoryImpl(
+            @ApplicationContext Context context,
+            SensilenceApiService apiService,
+            SongDao songDao,
+            AlbumDao albumDao
+    ) {
         this.applicationContext = context;
+        this.apiService = apiService;
+        this.songDao = songDao;
+        this.albumDao = albumDao;
     }
 
     private Context getLocalizedContext() {
@@ -42,7 +61,104 @@ public class SongsRepositoryImpl implements SongsRepository {
 
     @Override
     public Single<List<Song>> getSongsFromAlbum(String albumName) {
-        return Single.fromCallable(() -> fetchSongsForAlbum(albumName));
+        Single<List<Song>> cachedQuery = songDao.getSongsByAlbum(albumName)
+                .first(new ArrayList<SongEntity>())
+                .map(entities -> mapEntitiesToDomain(entities));
+
+        return NetworkBoundResource.load(
+                () -> cachedQuery,
+                () -> apiService.getSongs()
+                        .flatMap(songs -> apiService.getAlbums()
+                                .flatMap(albums -> saveAlbums(albums).andThen(Single.just(songs)))),
+                (songs) -> saveFetchResult(albumName, songs),
+                List::isEmpty,
+                () -> fetchSongsForAlbum(albumName)
+        );
+    }
+
+    private Completable saveAlbums(List<AlbumDto> albums) {
+        List<AlbumEntity> entities = new ArrayList<>();
+        for (AlbumDto dto : albums) {
+            entities.add(new AlbumEntity(
+                    dto.id,
+                    dto.slug,
+                    dto.category,
+                    dto.title,
+                    dto.band,
+                    dto.coverUrl,
+                    dto.sortOrder
+            ));
+        }
+        return albumDao.clearAll().andThen(albumDao.insertAll(entities));
+    }
+
+    private Single<List<Song>> saveFetchResult(String albumName, List<SongDto> songs) {
+        List<SongEntity> entities = new ArrayList<>();
+        for (SongDto dto : songs) {
+            if (dto.album == null || dto.album.title == null
+                    || !dto.album.title.equals(albumName)) {
+                continue;
+            }
+            String id = dto.id != null ? dto.id : dto.album.slug + ":" + dto.trackNumber;
+            entities.add(new SongEntity(
+                    0,
+                    id,
+                    dto.title,
+                    dto.album.title,
+                    dto.album.category,
+                    dto.band,
+                    dto.trackNumber,
+                    dto.coverUrl,
+                    dto.audioUrl,
+                    dto.karaokeAudioUrl,
+                    dto.lyrics,
+                    -1
+            ));
+        }
+        if (entities.isEmpty()) {
+            return Single.just(fetchSongsForAlbum(albumName));
+        }
+
+        return songDao.clearAlbum(albumName)
+                .andThen(songDao.insertAll(entities))
+                .andThen(songDao.getSongsByAlbum(albumName).firstOrError())
+                .map(this::mapEntitiesToDomain)
+                .onErrorResumeNext(error ->
+                        Single.just(fetchSongsForAlbum(albumName)));
+    }
+
+    private List<Song> mapEntitiesToDomain(List<SongEntity> entities) {
+        List<Song> songs = new ArrayList<>();
+        for (SongEntity entity : entities) {
+            String karaokeUrl = entity.karaokeAudioUrl;
+            if (karaokeUrl != null && karaokeUrl.startsWith("/")) {
+                karaokeUrl = "https://sensilence.vercel.app" + karaokeUrl;
+            }
+            songs.add(new Song(
+                    localizedBandName(entity.band),
+                    entity.album,
+                    entity.title,
+                    entity.imageResourceId,
+                    entity.coverUrl != null ? entity.coverUrl : "",
+                    entity.audioUrl,
+                    entity.lyrics,
+                    entity.lyrics != null ? applicationContext.getString(R.string.lyrics_author_label) : null,
+                    null,
+                    karaokeUrl
+            ));
+        }
+        return songs;
+    }
+
+    private String localizedBandName(String band) {
+        Context localizedContext = getLocalizedContext();
+        if ("SENSE_OF_SILENCE".equals(band)) {
+            return localizedContext.getString(R.string.band_sense_of_silence);
+        }
+        if ("ZIGMUND_AFRAID".equals(band)) {
+            return localizedContext.getString(R.string.band_zigmund_afraid);
+        }
+        return band;
     }
 
     private static String karaokeUrl(Context ctx, int fileNameResId) {

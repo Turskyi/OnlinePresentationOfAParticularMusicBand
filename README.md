@@ -81,9 +81,26 @@ between lists using a central screen and a View pager, each list item contains
 information about a song and a picture, screens include cover pictures of the
 albums in the background;
 
-• **Functionality:** app uses a custom adapter to populate the layout with views
-based on instances of the custom class, all images are stored as drawables,
-the code runs without errors;
+• **Functionality:** app uses a custom adapter to populate song rows, supports
+local drawable and remotely loaded cover images, and displays album cover
+pictures in the background;
+
+## Song data and offline behavior
+
+When a song list is requested, the app first reads that album's songs from the
+Room database, then requests the latest songs and albums from the backend. A
+successful response updates the local cache and the refreshed songs are shown.
+
+If the network request fails, cached songs are returned when available. If the
+cache is empty, the app returns the legacy hardcoded song list for that album.
+If reading Room fails, for example because the database cannot be opened after
+a migration issue, the app also returns the legacy list; it does not attempt the
+network refresh in that case. The hardcoded fallback is returned for that
+request only and is not saved to Room.
+
+Currently, if a successful response contains no songs matching the requested
+album, or saving the refreshed songs fails, the repository returns the
+hardcoded list rather than any existing cached songs.
 
 • **Code Readability:** code is easily readable with no unnecessary blank lines,
 no unused variables or methods, and no commented-out code, all variables,

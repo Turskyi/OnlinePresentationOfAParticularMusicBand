@@ -129,7 +129,11 @@ public class Song implements Serializable {
      * Returns whether there is an image for this song.
      */
     public boolean hasImage() {
-        return imageResourceId != NO_IMAGE_ID && !Objects.equals(imageResource, NO_IMAGE_LINK_PROVIDED);
+        return (imageResourceId != NO_IMAGE_ID
+                && imageResourceId > 0
+                && !Objects.equals(imageResource, NO_IMAGE_LINK_PROVIDED))
+                || (imageResource != null
+                && (imageResource.startsWith("https://") || imageResource.startsWith("http://")));
     }
 
     /**

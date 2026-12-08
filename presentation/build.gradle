@@ -132,6 +132,8 @@ dependencies {
     implementation libs.hilt.android
 
     implementation libs.annotations
+    implementation libs.glide
+    annotationProcessor libs.glide.compiler
 
     /* Firebase Bill of Materials.
      * By using the Firebase Android BoM,

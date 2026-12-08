@@ -14,6 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
+import com.bumptech.glide.Glide;
 import com.music.android.sensilence.R;
 import com.music.android.sensilence.databinding.ItemListBinding;
 import com.music.android.sensilence.player.PlaybackController;
@@ -105,11 +106,19 @@ public class SongAdapter extends ArrayAdapter<Song> {
         defaultTextView.setText(currentSong.getNameOfTheSong());
         // Find the ImageView in the list_item.xml layout with the ID image.
         ImageView imageView = listItemView.findViewById(R.id.image_view);
+        Glide.with(imageView).clear(imageView);
         if (currentSong.hasImage()) {
-            // Set the ImageView to the image resource specified in the current
-            // `Song`.
             imageView.setVisibility(View.VISIBLE);
-            imageView.setImageResource(currentSong.getImageResourceId());
+            if (currentSong.getImageResourceId() > 0) {
+                imageView.setImageResource(currentSong.getImageResourceId());
+            } else {
+                Glide.with(imageView)
+                        .load(currentSong.getImageResource())
+                        .centerCrop()
+                        .placeholder(R.drawable.ic_logo)
+                        .error(R.drawable.ic_logo)
+                        .into(imageView);
+            }
         } else {
             imageView.setVisibility(View.GONE);
         }
