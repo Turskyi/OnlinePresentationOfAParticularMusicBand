@@ -127,7 +127,7 @@ public final class LyricQuoteCatalog {
     ), new LyricQuote(
             "Бывай, смуглявая, каханая бывай.\n" +
                     "Стаю на ростанях былых, а з поднебесся\n" +
-                    "Самотным жаўранкам звініць і плача май.",
+                    "Самотним жаўранкам звініць і плача май.",
             Album.SENSE_OF_SILENCE_LP,
             R.string.album_sense_of_silence,
             R.string.song_name_alesia,
@@ -176,20 +176,20 @@ public final class LyricQuoteCatalog {
             R.string.audio_japanese_zombie
     ), new LyricQuote(
             "Я просто і вкотре вже силуюсь тішитись,\nЩо тиша існує не тільки для тиші",
-            Album.BONUS,
-            R.string.album_bonus,
+            Album.SINGLES,
+            R.string.album_singles,
             R.string.song_name_fly_away,
             R.string.audio_fly_away
     ), new LyricQuote(
             "Вона не схоче, він не зможе\nПовернутися назад, повернутися живим",
-            Album.BONUS,
-            R.string.album_bonus,
+            Album.SINGLES,
+            R.string.album_singles,
             R.string.song_name_whisper,
             R.string.audio_whisper
     ), new LyricQuote(
             "Той самий вітер що в мені здіймає хвилі\nЗруйнує скелю в біса й того вже не зміниш",
-            Album.BONUS,
-            R.string.album_bonus,
+            Album.SINGLES,
+            R.string.album_singles,
             R.string.song_name_hate_number,
             R.string.audio_hate_number
     ));

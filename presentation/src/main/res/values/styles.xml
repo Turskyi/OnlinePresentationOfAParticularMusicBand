@@ -7,6 +7,9 @@
         <item name="actionBarStyle">@style/SenseOfSilenceAppBarStyle</item>
         <item name="colorAccent">@color/colorBloody</item>
         <item name="android:windowContentOverlay">@null</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <!-- The launcher themes. It sets the main window background to the launch_screen drawable -->

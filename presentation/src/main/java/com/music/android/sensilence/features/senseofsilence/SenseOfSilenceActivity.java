@@ -337,7 +337,7 @@ public class SenseOfSilenceActivity extends AppCompatActivity
 
             listView.setAdapter(adapter);
             return adapter;
-        } else if (intentAlbum == Album.BONUS) {
+        } else if (intentAlbum == Album.SINGLES) {
             setContentView(R.layout.activity_bonus);
 
             // set background

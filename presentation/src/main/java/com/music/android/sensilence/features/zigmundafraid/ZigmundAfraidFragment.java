@@ -1,5 +1,6 @@
 package com.music.android.sensilence.features.zigmundafraid;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
@@ -18,8 +19,9 @@ import androidx.media3.common.PlaybackException;
 
 import com.music.android.sensilence.R;
 import com.music.android.sensilence.common.SongAdapter;
-import com.music.android.sensilence.databinding.ActivitySongListBinding;
+import com.music.android.sensilence.databinding.FragmentZigmundAfraidBinding;
 import com.music.android.sensilence.features.senseofsilence.LyricsDialogFragment;
+import com.music.android.sensilence.features.videos.VideosActivity;
 import com.music.android.sensilence.player.PlaybackController;
 
 import java.util.ArrayList;
@@ -28,6 +30,7 @@ import java.util.List;
 import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import io.github.turskyi.domain.entities.enums.Band;
 import io.github.turskyi.domain.entities.pojo.Song;
 
 /**
@@ -56,7 +59,7 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
 
     private ZigmundAfraidViewModel viewModel;
     private SongAdapter songAdapter;
-    private ActivitySongListBinding binding;
+    private FragmentZigmundAfraidBinding binding;
     @Inject
     PlaybackController playbackController;
 
@@ -66,7 +69,7 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
             ViewGroup container,
             Bundle savedInstanceState
     ) {
-        binding = ActivitySongListBinding.inflate(inflater, container, false);
+        binding = FragmentZigmundAfraidBinding.inflate(inflater, container, false);
         View view = binding.getRoot();
         setBackground();
         return view;
@@ -93,6 +96,12 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
         binding.listView.setOnItemClickListener((parent, itemView, position, id) ->
                 playbackController.playOrToggleSong(getActivity(), songs, position)
         );
+
+        binding.fabVideos.setOnClickListener(v -> {
+            Intent videosIntent = new Intent(getActivity(), VideosActivity.class);
+            videosIntent.putExtra(VideosActivity.EXTRA_BAND, Band.ZIGMUND_AFRAID);
+            startActivity(videosIntent);
+        });
     }
 
     @Override

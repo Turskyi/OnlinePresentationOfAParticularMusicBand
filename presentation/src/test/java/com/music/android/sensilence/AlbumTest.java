@@ -13,7 +13,7 @@ public class AlbumTest {
         assertEquals("Відчуття.Тиші LP", Album.SENSE_OF_SILENCE_LP.name);
         assertEquals("Злочин", Album.CRIME.name);
         assertEquals("Зомбі", Album.ZOMBI.name);
-        assertEquals("Bonus Track", Album.BONUS.name);
+        assertEquals("Singles", Album.SINGLES.name);
         assertEquals("Zigmund Afraid", Album.ZIGMUND_AFRAID.name);
     }
 }
