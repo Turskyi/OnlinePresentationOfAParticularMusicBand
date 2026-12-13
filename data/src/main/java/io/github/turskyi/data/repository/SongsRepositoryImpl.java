@@ -7,6 +7,7 @@ import androidx.core.os.LocaleListCompat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -96,22 +97,54 @@ public class SongsRepositoryImpl implements SongsRepository {
     }
 
     private static String resolveInstrumentalUrl(SongDto dto) {
-        if (Album.ZOMBI.name.equals(dto.album.title)
-                && dto.trackNumber == 1
-                && dto.karaokeAudioUrl == null) {
-            return ZOMBI_INSTRUMENTAL_URL;
-        }
-        return dto.karaokeAudioUrl;
+        String albumTitle = dto.album != null ? dto.album.title : null;
+        return instrumentalUrlOrFallback(
+                albumTitle,
+                dto.trackNumber,
+                dto.title,
+                dto.karaokeAudioUrl
+        );
     }
 
     private static String resolveInstrumentalUrl(SongEntity entity) {
-        if (Album.ZOMBI.name.equals(entity.album)
-                && entity.trackNumber == 1
-                && (entity.karaokeAudioUrl == null
-                || entity.karaokeAudioUrl.trim().isEmpty())) {
+        return instrumentalUrlOrFallback(
+                entity.album,
+                entity.trackNumber,
+                entity.title,
+                entity.karaokeAudioUrl
+        );
+    }
+
+    /**
+     * Songs without a dedicated karaoke file still show the microphone when an
+     * official instrumental exists. «Зомбі», the Japanese cut «ゾンビ», and the
+     * crime-album cut «Зомбі (album version)» all use the Zombi instrumental.
+     */
+    private static String instrumentalUrlOrFallback(
+            String albumTitle,
+            int trackNumber,
+            String title,
+            String karaokeUrl
+    ) {
+        if (karaokeUrl != null && !karaokeUrl.trim().isEmpty()) {
+            return karaokeUrl;
+        }
+        if (Album.ZOMBI.name.equals(albumTitle)
+                && (trackNumber == 1 || isJapaneseZombi(title))) {
             return ZOMBI_INSTRUMENTAL_URL;
         }
-        return entity.karaokeAudioUrl;
+        if (Album.CRIME.name.equals(albumTitle) && isZombiAlbumVersion(title)) {
+            return ZOMBI_INSTRUMENTAL_URL;
+        }
+        return karaokeUrl;
+    }
+
+    private static boolean isZombiAlbumVersion(String title) {
+        return title != null && title.toLowerCase(Locale.ROOT).contains("album version");
+    }
+
+    private static boolean isJapaneseZombi(String title) {
+        return title != null && title.contains("ゾンビ");
     }
 
     private String localizedBandName(String band) {
@@ -206,12 +239,12 @@ public class SongsRepositoryImpl implements SongsRepository {
         } else if (Album.ZOMBI.name.equals(albumName)) {
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_zombi, R.drawable.zombi, R.string.image_zombi, R.string.audio_zombi, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html", ctx.getString(R.string.audio_zombie_instrumental).trim()));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_zombi_dubstep, R.drawable.zombi, R.string.image_zombi, R.string.audio_zombi_dubstep, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html", null));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_japanese_zombie, R.drawable.zombi, R.string.image_zombi, R.string.audio_japanese_zombie, R.string.lyrics_japanese_zombie, R.string.author_japanese_zombie, null, null));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_japanese_zombie, R.drawable.zombi, R.string.image_zombi, R.string.audio_japanese_zombie, R.string.lyrics_japanese_zombie, R.string.author_japanese_zombie, null, ctx.getString(R.string.audio_zombie_instrumental).trim()));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.ZOMBI.name, R.string.song_name_zombie_instrumental, R.drawable.zombi, R.string.image_zombi, R.string.audio_zombie_instrumental, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html", null));
         } else if (Album.CRIME.name.equals(albumName)) {
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_to_astarta, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_to_astarta, R.string.lyrics_to_astarta, 0, null, karaokeUrl(ctx, R.string.karaoke_to_astarta)));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_angelscream, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_angelscream, R.string.lyrics_angelscream, 0, null, karaokeUrl(ctx, R.string.karaoke_angelscream)));
-            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_zombi_album, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_zombi_album_version, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html", null));
+            songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_zombi_album, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_zombi_album_version, R.string.lyrics_zombi, 0, "https://www.pisni.org.ua/songs/8347676.html", ctx.getString(R.string.audio_zombie_instrumental).trim()));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_did_not_want, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_did_not_want, R.string.lyrics_did_not_want, 0, null, karaokeUrl(ctx, R.string.karaoke_did_not_want)));
             songs.add(createSong(ctx, R.string.band_sense_of_silence, Album.CRIME.name, R.string.song_name_crime, R.drawable.pic_crime_cover, R.string.image_crime_cover, R.string.audio_crime, R.string.lyrics_crime, 0, null, karaokeUrl(ctx, R.string.karaoke_crime)));
         } else if (Album.SINGLES.name.equals(albumName)) {
