@@ -397,10 +397,10 @@ public class SenseOfSilenceActivity extends AppCompatActivity
         // Create the observer which updates the UI.
         final Observer<List<Song>> songsObserver = albumSongs -> {
             // Update the UI
-            if (songs.isEmpty()) {
-                songs.addAll(albumSongs);
-            }
-            adapter.addAll(songs);
+            songs.clear();
+            songs.addAll(albumSongs);
+            adapter.clear();
+            adapter.addAll(albumSongs);
             handlePendingWidgetAction();
         };
         viewModel.getSongs(album).observe(this, songsObserver);

@@ -170,10 +170,10 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
 
     private void initObservers(SongAdapter adapter) {
         final Observer<List<Song>> songsObserver = albumSongs -> {
-            if (songs.isEmpty()) {
-                songs.addAll(albumSongs);
-            }
-            adapter.addAll(songs);
+            songs.clear();
+            songs.addAll(albumSongs);
+            adapter.clear();
+            adapter.addAll(albumSongs);
         };
         viewModel.getSongs().observe(getViewLifecycleOwner(), songsObserver);
 

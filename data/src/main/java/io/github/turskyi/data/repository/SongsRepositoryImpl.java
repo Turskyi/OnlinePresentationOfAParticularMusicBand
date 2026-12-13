@@ -23,6 +23,7 @@ import io.github.turskyi.domain.entities.enums.Album;
 import io.github.turskyi.domain.entities.pojo.Song;
 import io.github.turskyi.domain.repository.SongsRepository;
 import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.Single;
 
 public class SongsRepositoryImpl implements SongsRepository {
@@ -60,7 +61,7 @@ public class SongsRepositoryImpl implements SongsRepository {
     }
 
     @Override
-    public Single<List<Song>> getSongsFromAlbum(String albumName) {
+    public Observable<List<Song>> getSongsFromAlbum(String albumName) {
         Single<List<Song>> cachedQuery = songDao.getSongsByAlbum(albumName)
                 .first(new ArrayList<SongEntity>())
                 .map(entities -> mapEntitiesToDomain(entities));
@@ -116,15 +117,13 @@ public class SongsRepositoryImpl implements SongsRepository {
             ));
         }
         if (entities.isEmpty()) {
-            return Single.just(fetchSongsForAlbum(albumName));
+            return Single.just(new ArrayList<Song>());
         }
 
         return songDao.clearAlbum(albumName)
                 .andThen(songDao.insertAll(entities))
                 .andThen(songDao.getSongsByAlbum(albumName).firstOrError())
-                .map(this::mapEntitiesToDomain)
-                .onErrorResumeNext(error ->
-                        Single.just(fetchSongsForAlbum(albumName)));
+                .map(this::mapEntitiesToDomain);
     }
 
     private List<Song> mapEntitiesToDomain(List<SongEntity> entities) {
