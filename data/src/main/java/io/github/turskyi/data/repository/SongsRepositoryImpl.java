@@ -29,6 +29,8 @@ import io.reactivex.rxjava3.core.Single;
 public class SongsRepositoryImpl implements SongsRepository {
     public static final String KARAOKE_BASE_URL =
             "https://raw.githubusercontent.com/Turskyi/sensilence/main/public/audio/karaoke/";
+    private static final String ZOMBI_INSTRUMENTAL_URL =
+            "https://dl.dropboxusercontent.com/s/pn3bdn4erq4u1xs/vidchuttia_tyshi_zombi_instrumental.mp3?dl=1";
 
     private final Context applicationContext;
     private final SensilenceApiService apiService;
@@ -93,6 +95,36 @@ public class SongsRepositoryImpl implements SongsRepository {
         return albumDao.clearAll().andThen(albumDao.insertAll(entities));
     }
 
+    private static String resolveInstrumentalUrl(SongDto dto) {
+        if (Album.ZOMBI.name.equals(dto.album.title)
+                && dto.trackNumber == 1
+                && dto.karaokeAudioUrl == null) {
+            return ZOMBI_INSTRUMENTAL_URL;
+        }
+        return dto.karaokeAudioUrl;
+    }
+
+    private static String resolveInstrumentalUrl(SongEntity entity) {
+        if (Album.ZOMBI.name.equals(entity.album)
+                && entity.trackNumber == 1
+                && (entity.karaokeAudioUrl == null
+                || entity.karaokeAudioUrl.trim().isEmpty())) {
+            return ZOMBI_INSTRUMENTAL_URL;
+        }
+        return entity.karaokeAudioUrl;
+    }
+
+    private String localizedBandName(String band) {
+        Context localizedContext = getLocalizedContext();
+        if ("SENSE_OF_SILENCE".equals(band)) {
+            return localizedContext.getString(R.string.band_sense_of_silence);
+        }
+        if ("ZIGMUND_AFRAID".equals(band)) {
+            return localizedContext.getString(R.string.band_zigmund_afraid);
+        }
+        return band;
+    }
+
     private Single<List<Song>> saveFetchResult(String albumName, List<SongDto> songs) {
         List<SongEntity> entities = new ArrayList<>();
         for (SongDto dto : songs) {
@@ -111,7 +143,7 @@ public class SongsRepositoryImpl implements SongsRepository {
                     dto.trackNumber,
                     dto.coverUrl,
                     dto.audioUrl,
-                    dto.karaokeAudioUrl,
+                    resolveInstrumentalUrl(dto),
                     dto.lyrics,
                     -1
             ));
@@ -129,7 +161,7 @@ public class SongsRepositoryImpl implements SongsRepository {
     private List<Song> mapEntitiesToDomain(List<SongEntity> entities) {
         List<Song> songs = new ArrayList<>();
         for (SongEntity entity : entities) {
-            String karaokeUrl = entity.karaokeAudioUrl;
+            String karaokeUrl = resolveInstrumentalUrl(entity);
             if (karaokeUrl != null && karaokeUrl.startsWith("/")) {
                 karaokeUrl = "https://sensilence.vercel.app" + karaokeUrl;
             }
@@ -147,17 +179,6 @@ public class SongsRepositoryImpl implements SongsRepository {
             ));
         }
         return songs;
-    }
-
-    private String localizedBandName(String band) {
-        Context localizedContext = getLocalizedContext();
-        if ("SENSE_OF_SILENCE".equals(band)) {
-            return localizedContext.getString(R.string.band_sense_of_silence);
-        }
-        if ("ZIGMUND_AFRAID".equals(band)) {
-            return localizedContext.getString(R.string.band_zigmund_afraid);
-        }
-        return band;
     }
 
     private static String karaokeUrl(Context ctx, int fileNameResId) {
