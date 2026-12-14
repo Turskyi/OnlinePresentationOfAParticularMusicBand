@@ -27,6 +27,7 @@ public class SongAdapter extends ArrayAdapter<Song> {
     private final int colorResourceId;
     private OnLyricsClickListener lyricsClickListener;
     private OnKaraokeClickListener karaokeClickListener;
+    private OnPlayClickListener playClickListener;
     @Nullable
     private Song currentPlaybackSong;
     private boolean isPlaying;
@@ -51,6 +52,10 @@ public class SongAdapter extends ArrayAdapter<Song> {
 
     public void setOnKaraokeClickListener(OnKaraokeClickListener listener) {
         karaokeClickListener = listener;
+    }
+
+    public void setOnPlayClickListener(OnPlayClickListener listener) {
+        playClickListener = listener;
     }
 
     public void setPlaybackState(
@@ -137,9 +142,14 @@ public class SongAdapter extends ArrayAdapter<Song> {
                             : R.drawable.ic_play_arrow
             );
         }
+        playButton.setOnClickListener(v -> {
+            if (playClickListener != null) {
+                playClickListener.onPlayClick(currentSong, position);
+            }
+        });
 
         ImageView lyricsButton = listItemView.findViewById(R.id.iv_btn_lyrics);
-        if (currentSong.getLyrics() != null && !currentSong.getLyrics().isEmpty()) {
+        if (currentSong.hasLyrics()) {
             lyricsButton.setVisibility(View.VISIBLE);
             lyricsButton.setOnClickListener(v -> {
                 if (lyricsClickListener != null) {
@@ -185,5 +195,9 @@ public class SongAdapter extends ArrayAdapter<Song> {
 
     public interface OnKaraokeClickListener {
         void onKaraokeClick(Song song);
+    }
+
+    public interface OnPlayClickListener {
+        void onPlayClick(Song song, int position);
     }
 }

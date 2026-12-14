@@ -99,23 +99,24 @@ public class SenseOfSilenceActivity extends AppCompatActivity
         songAdapter = adapter;
         syncPlaybackState();
         songAdapter.setOnKaraokeClickListener(this::toggleKaraokeFromList);
-        adapter.setOnLyricsClickListener((song, position) ->
-                LyricsDialogFragment.newInstance(
-                                song,
-                                new ArrayList<>(songs),
-                                position
-                        )
-                        .show(
-                                getSupportFragmentManager(),
-                                LyricsDialogFragment.TAG
-                        )
+        adapter.setOnLyricsClickListener(this::openLyrics);
+        adapter.setOnPlayClickListener((song, position) ->
+                playbackController.playOrToggleSong(this, songs, position)
         );
 
         initObservers(intentAlbum, adapter);
 
-        listView.setOnItemClickListener((parent, view, position, id) ->
-                playbackController.playOrToggleSong(this, songs, position)
-        );
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            if (position >= 0 && position < songs.size()) {
+                Song song = songs.get(position);
+                if (song.hasLyrics()) {
+                    openLyrics(song, position);
+                    playSongFromLyrics(song, songs, position);
+                } else {
+                    playbackController.playOrToggleSong(this, songs, position);
+                }
+            }
+        });
     }
 
     @Override
@@ -145,6 +146,23 @@ public class SenseOfSilenceActivity extends AppCompatActivity
         );
     }
 
+    private void openLyrics(Song song, int position) {
+        if (song == null || !song.hasLyrics()) {
+            return;
+        }
+        if (getSupportFragmentManager().findFragmentByTag(LyricsDialogFragment.TAG) == null) {
+            LyricsDialogFragment.newInstance(
+                            song,
+                            new ArrayList<>(songs),
+                            position
+                    )
+                    .show(
+                            getSupportFragmentManager(),
+                            LyricsDialogFragment.TAG
+                    );
+        }
+    }
+
     private void toggleKaraokeFromList(Song song) {
         int index = -1;
         for (int i = 0; i < songs.size(); i++) {
@@ -157,13 +175,19 @@ public class SenseOfSilenceActivity extends AppCompatActivity
             return;
         }
 
+        if (song.hasLyrics()) {
+            openLyrics(song, index);
+        }
+
         if (playbackController.hasPlayer()
                 && PlaybackController.isSameSong(playbackController.getCurrentSong(), song)) {
-            playbackController.toggleKaraoke(
-                    this,
-                    song,
-                    this::syncPlaybackState
-            );
+            if (!song.hasLyrics() || !playbackController.isKaraokeEnabled()) {
+                playbackController.toggleKaraoke(
+                        this,
+                        song,
+                        this::syncPlaybackState
+                );
+            }
             return;
         }
 

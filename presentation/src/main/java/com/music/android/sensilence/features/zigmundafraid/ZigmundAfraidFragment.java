@@ -84,18 +84,25 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
         songAdapter = adapter;
         syncPlaybackState();
         songAdapter.setOnKaraokeClickListener(this::toggleKaraokeFromList);
-        binding.listView.setAdapter(adapter);
-
-        adapter.setOnLyricsClickListener((song, position) ->
-                LyricsDialogFragment.newInstance(song, new ArrayList<>(songs), position)
-                        .show(getChildFragmentManager(), LyricsDialogFragment.TAG)
+        songAdapter.setOnLyricsClickListener(this::openLyrics);
+        songAdapter.setOnPlayClickListener((song, position) ->
+                playbackController.playOrToggleSong(getActivity(), songs, position)
         );
+        binding.listView.setAdapter(adapter);
 
         initObservers(adapter);
 
-        binding.listView.setOnItemClickListener((parent, itemView, position, id) ->
-                playbackController.playOrToggleSong(getActivity(), songs, position)
-        );
+        binding.listView.setOnItemClickListener((parent, itemView, position, id) -> {
+            if (position >= 0 && position < songs.size()) {
+                Song song = songs.get(position);
+                if (song.hasLyrics()) {
+                    openLyrics(song, position);
+                    playSongFromLyrics(song, songs, position);
+                } else {
+                    playbackController.playOrToggleSong(getActivity(), songs, position);
+                }
+            }
+        });
 
         binding.fabVideos.setOnClickListener(v -> {
             Intent videosIntent = new Intent(getActivity(), VideosActivity.class);
@@ -138,6 +145,16 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
         );
     }
 
+    private void openLyrics(Song song, int position) {
+        if (song == null || !song.hasLyrics()) {
+            return;
+        }
+        if (getChildFragmentManager().findFragmentByTag(LyricsDialogFragment.TAG) == null) {
+            LyricsDialogFragment.newInstance(song, new ArrayList<>(songs), position)
+                    .show(getChildFragmentManager(), LyricsDialogFragment.TAG);
+        }
+    }
+
     private void toggleKaraokeFromList(Song song) {
         int index = -1;
         for (int i = 0; i < songs.size(); i++) {
@@ -150,13 +167,19 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
             return;
         }
 
+        if (song.hasLyrics()) {
+            openLyrics(song, index);
+        }
+
         if (playbackController.hasPlayer()
                 && PlaybackController.isSameSong(playbackController.getCurrentSong(), song)) {
-            playbackController.toggleKaraoke(
-                    getActivity(),
-                    song,
-                    this::syncPlaybackState
-            );
+            if (!song.hasLyrics() || !playbackController.isKaraokeEnabled()) {
+                playbackController.toggleKaraoke(
+                        getActivity(),
+                        song,
+                        this::syncPlaybackState
+                );
+            }
             return;
         }
 

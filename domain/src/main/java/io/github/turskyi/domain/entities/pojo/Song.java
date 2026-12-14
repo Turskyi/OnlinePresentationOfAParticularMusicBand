@@ -158,6 +158,10 @@ public class Song implements Serializable {
         return lyrics;
     }
 
+    public boolean hasLyrics() {
+        return lyrics != null && !lyrics.trim().isEmpty();
+    }
+
     public String getAuthor() {
         return author;
     }
