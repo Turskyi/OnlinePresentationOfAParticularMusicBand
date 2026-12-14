@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -169,14 +168,6 @@ public class SongAdapter extends ArrayAdapter<Song> {
             karaokeButton.setOnClickListener(null);
         }
         View textContainer = listItemView.findViewById(R.id.text_container);
-        if (textContainer.getLayoutParams() instanceof android.widget.RelativeLayout.LayoutParams) {
-            RelativeLayout.LayoutParams textParams = getParams(
-                    textContainer,
-                    lyricsButton,
-                    karaokeButton
-            );
-            textContainer.setLayoutParams(textParams);
-        }
 
         // Set the theme color for the list item
         // Find the color that the resource ID maps to
@@ -186,26 +177,6 @@ public class SongAdapter extends ArrayAdapter<Song> {
         /* Returns the whole list item layout (containing 2 TextViews and an
          * `ImageView`) so that it can be shown in the ListView */
         return listItemView;
-    }
-
-    @NonNull
-    private RelativeLayout.LayoutParams getParams(
-            View textContainer,
-            ImageView lyricsButton,
-            ImageView karaokeButton
-    ) {
-        RelativeLayout.LayoutParams textParams =
-                (RelativeLayout.LayoutParams) textContainer.getLayoutParams();
-        float density = getContext().getResources().getDisplayMetrics().density;
-        int reservedWidth = (int) ((16f + 24f) * density);
-        if (lyricsButton.getVisibility() == View.VISIBLE) {
-            reservedWidth += (int) (32f * density);
-        }
-        if (karaokeButton.getVisibility() == View.VISIBLE) {
-            reservedWidth += (int) (32f * density);
-        }
-        textParams.setMarginEnd(reservedWidth);
-        return textParams;
     }
 
     public interface OnLyricsClickListener {
