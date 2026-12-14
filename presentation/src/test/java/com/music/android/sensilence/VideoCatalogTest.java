@@ -12,12 +12,14 @@ import io.github.turskyi.domain.entities.pojo.Video;
 
 public class VideoCatalogTest {
     @Test
-    public void senseOfSilenceCatalogContainsTwoVideos() {
+    public void senseOfSilenceCatalogContainsThreeVideos() {
         List<Video> videos = VideoCatalog.getVideosForBand(Band.SENSE_OF_SILENCE);
 
-        assertEquals(2, videos.size());
+        assertEquals(3, videos.size());
         assertEquals("OFyjjMAcnEI", videos.get(0).getYoutubeVideoId());
         assertEquals("lJ2hAnzpEao", videos.get(1).getYoutubeVideoId());
+        assertEquals("jxNKNaM9rsA", videos.get(2).getYoutubeVideoId());
+        assertEquals("«ゾンビ» (video)", videos.get(2).getTitle());
     }
 
     @Test

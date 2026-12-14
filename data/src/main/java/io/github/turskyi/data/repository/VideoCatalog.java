@@ -23,6 +23,12 @@ public class VideoCatalog {
                     Band.SENSE_OF_SILENCE,
                     "lJ2hAnzpEao"
             ));
+            videos.add(new Video(
+                    "3",
+                    "«ゾンビ» (video)",
+                    Band.SENSE_OF_SILENCE,
+                    "jxNKNaM9rsA"
+            ));
         } else if (band == Band.ZIGMUND_AFRAID) {
             videos.add(new Video(
                     "3",
