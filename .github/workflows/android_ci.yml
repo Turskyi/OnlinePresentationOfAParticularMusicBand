@@ -30,7 +30,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run Unit Tests (Regression Tests)
-        run: ./gradlew test
+        run: |
+          # Maven Central occasionally rate-limits shared GitHub-hosted runner IPs.
+          # Retry transient dependency-download failures with increasing backoff.
+          for attempt in 1 2 3; do
+            ./gradlew --no-daemon test && exit 0
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep "$((attempt * 20))"
+          done
 
   build:
     needs: test
