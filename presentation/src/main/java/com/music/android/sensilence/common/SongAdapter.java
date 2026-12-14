@@ -208,7 +208,7 @@ public class SongAdapter extends ArrayAdapter<Song> {
         } else {
             textParams.addRule(android.widget.RelativeLayout.START_OF, R.id.iv_btn_play);
         }
-        textParams.rightMargin = 0;
+        textParams.rightMargin = getContext().getResources().getDimensionPixelSize(R.dimen.margin_end_play_btn);
         textContainer.setLayoutParams(textParams);
 
         // Set the theme color for the list item
