@@ -91,6 +91,13 @@
             android:parentActivityName="com.music.android.sensilence.features.home.MainActivity"
             android:theme="@style/AppTheme" />
 
+        <activity
+            android:name="com.music.android.sensilence.features.videos.SingleVideoActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/videos_title"
+            android:theme="@style/AppTheme" />
+
         <service
             android:name=".player.PlaybackService"
             android:exported="false"

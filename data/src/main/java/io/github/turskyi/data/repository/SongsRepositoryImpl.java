@@ -115,6 +115,26 @@ public class SongsRepositoryImpl implements SongsRepository {
         );
     }
 
+    private static String resolveYoutubeVideoId(String albumTitle, int trackNumber, String title) {
+        if (Album.SENSE_OF_SILENCE_LP.name.equals(albumTitle)) {
+            if (trackNumber == 12 || (title != null && title.toLowerCase(Locale.ROOT).contains("весні"))) {
+                return "OFyjjMAcnEI"; // «Навесні»
+            }
+        } else if (Album.ZOMBI.name.equals(albumTitle) || Album.CRIME.name.equals(albumTitle)) {
+            if (title != null && title.contains("ゾンビ")) {
+                return "jxNKNaM9rsA"; // ゾンビ (Japanese Zombi)
+            }
+            if (title != null && (title.toLowerCase(Locale.ROOT).contains("зомбі") || title.toLowerCase(Locale.ROOT).contains("zombi"))) {
+                return "lJ2hAnzpEao"; // «Зомбі»
+            }
+        } else if (Album.ZIGMUND_AFRAID.name.equals(albumTitle)) {
+            if (title != null && title.toLowerCase(Locale.ROOT).contains("pleasure was mine")) {
+                return "qP3EHMQeFYM"; // Pleasure was mine
+            }
+        }
+        return null;
+    }
+
     /**
      * Songs without a dedicated karaoke file still show the microphone when an
      * official instrumental exists. «Зомбі», the Japanese cut «ゾンビ», and the
@@ -198,6 +218,7 @@ public class SongsRepositoryImpl implements SongsRepository {
             if (karaokeUrl != null && karaokeUrl.startsWith("/")) {
                 karaokeUrl = "https://sensilence.vercel.app" + karaokeUrl;
             }
+            String youtubeVideoId = resolveYoutubeVideoId(entity.album, entity.trackNumber, entity.title);
             songs.add(new Song(
                     localizedBandName(entity.band),
                     entity.album,
@@ -208,7 +229,8 @@ public class SongsRepositoryImpl implements SongsRepository {
                     entity.lyrics,
                     entity.lyrics != null ? applicationContext.getString(R.string.lyrics_author_label) : null,
                     null,
-                    karaokeUrl
+                    karaokeUrl,
+                    youtubeVideoId
             ));
         }
         return songs;
@@ -285,6 +307,12 @@ public class SongsRepositoryImpl implements SongsRepository {
             resolvedAuthor = lyrics != null ? ctx.getString(R.string.lyrics_author_label) : null;
         }
 
+        int trackNumber = 0;
+        if (albumName.equals(Album.SENSE_OF_SILENCE_LP.name) && songName.contains("весні")) {
+            trackNumber = 12;
+        }
+        String youtubeVideoId = resolveYoutubeVideoId(albumName, trackNumber, songName);
+
         return new Song(
                 bandName,
                 albumName,
@@ -295,7 +323,8 @@ public class SongsRepositoryImpl implements SongsRepository {
                 lyrics,
                 resolvedAuthor,
                 sourceUrl,
-                instrumentalUrl
+                instrumentalUrl,
+                youtubeVideoId
         );
     }
 }

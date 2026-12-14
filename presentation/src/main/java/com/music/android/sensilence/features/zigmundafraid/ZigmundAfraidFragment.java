@@ -21,6 +21,7 @@ import com.music.android.sensilence.R;
 import com.music.android.sensilence.common.SongAdapter;
 import com.music.android.sensilence.databinding.FragmentZigmundAfraidBinding;
 import com.music.android.sensilence.features.senseofsilence.LyricsDialogFragment;
+import com.music.android.sensilence.features.videos.SingleVideoActivity;
 import com.music.android.sensilence.features.videos.VideosActivity;
 import com.music.android.sensilence.player.PlaybackController;
 
@@ -88,6 +89,14 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
         songAdapter.setOnPlayClickListener((song, position) ->
                 playbackController.playOrToggleSong(getActivity(), songs, position)
         );
+        songAdapter.setOnVideoClickListener(song -> {
+            if (song != null && song.hasVideo()) {
+                Intent intent = new Intent(getActivity(), SingleVideoActivity.class);
+                intent.putExtra(SingleVideoActivity.EXTRA_YOUTUBE_VIDEO_ID, song.getYoutubeVideoId());
+                intent.putExtra(SingleVideoActivity.EXTRA_TITLE, song.getNameOfTheSong());
+                startActivity(intent);
+            }
+        });
         binding.listView.setAdapter(adapter);
 
         initObservers(adapter);

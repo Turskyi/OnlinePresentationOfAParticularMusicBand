@@ -28,6 +28,7 @@ public class SongAdapter extends ArrayAdapter<Song> {
     private OnLyricsClickListener lyricsClickListener;
     private OnKaraokeClickListener karaokeClickListener;
     private OnPlayClickListener playClickListener;
+    private OnVideoClickListener videoClickListener;
     @Nullable
     private Song currentPlaybackSong;
     private boolean isPlaying;
@@ -56,6 +57,10 @@ public class SongAdapter extends ArrayAdapter<Song> {
 
     public void setOnPlayClickListener(OnPlayClickListener listener) {
         playClickListener = listener;
+    }
+
+    public void setOnVideoClickListener(OnVideoClickListener listener) {
+        videoClickListener = listener;
     }
 
     public void setPlaybackState(
@@ -177,6 +182,20 @@ public class SongAdapter extends ArrayAdapter<Song> {
             karaokeButton.setVisibility(View.GONE);
             karaokeButton.setOnClickListener(null);
         }
+
+        ImageView videoButton = listItemView.findViewById(R.id.iv_btn_video);
+        if (currentSong.hasVideo()) {
+            videoButton.setVisibility(View.VISIBLE);
+            videoButton.setOnClickListener(v -> {
+                if (videoClickListener != null) {
+                    videoClickListener.onVideoClick(currentSong);
+                }
+            });
+        } else {
+            videoButton.setVisibility(View.GONE);
+            videoButton.setOnClickListener(null);
+        }
+
         View textContainer = listItemView.findViewById(R.id.text_container);
 
         // Set the theme color for the list item
@@ -199,5 +218,9 @@ public class SongAdapter extends ArrayAdapter<Song> {
 
     public interface OnPlayClickListener {
         void onPlayClick(Song song, int position);
+    }
+
+    public interface OnVideoClickListener {
+        void onVideoClick(Song song);
     }
 }
