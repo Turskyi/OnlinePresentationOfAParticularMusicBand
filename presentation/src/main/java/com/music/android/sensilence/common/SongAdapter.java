@@ -197,6 +197,19 @@ public class SongAdapter extends ArrayAdapter<Song> {
         }
 
         View textContainer = listItemView.findViewById(R.id.text_container);
+        android.widget.RelativeLayout.LayoutParams textParams = (android.widget.RelativeLayout.LayoutParams) textContainer.getLayoutParams();
+        textParams.removeRule(android.widget.RelativeLayout.START_OF);
+        if (currentSong.hasVideo()) {
+            textParams.addRule(android.widget.RelativeLayout.START_OF, R.id.iv_btn_video);
+        } else if (currentSong.hasLyrics()) {
+            textParams.addRule(android.widget.RelativeLayout.START_OF, R.id.iv_btn_lyrics);
+        } else if (currentSong.hasInstrumental()) {
+            textParams.addRule(android.widget.RelativeLayout.START_OF, R.id.iv_btn_karaoke);
+        } else {
+            textParams.addRule(android.widget.RelativeLayout.START_OF, R.id.iv_btn_play);
+        }
+        textParams.rightMargin = 0;
+        textContainer.setLayoutParams(textParams);
 
         // Set the theme color for the list item
         // Find the color that the resource ID maps to
