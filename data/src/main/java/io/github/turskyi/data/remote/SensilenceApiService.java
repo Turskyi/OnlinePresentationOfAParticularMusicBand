@@ -9,11 +9,13 @@ import retrofit2.http.GET;
 import retrofit2.http.Query;
 
 public interface SensilenceApiService {
-    String BASE_URL = "https://sensilence.vercel.app/api/";
+    String BASE_DOMAIN = "https://sensilence.vercel.app";
+    String BASE_URL = BASE_DOMAIN + "/api/";
 
     @GET("songs")
     Single<List<SongDto>> getSongs();
 
+    @SuppressWarnings("unused")
     @GET("songs")
     Single<List<SongDto>> getSongsByAlbum(@Query("q") String album);
 

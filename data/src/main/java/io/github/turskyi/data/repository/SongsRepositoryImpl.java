@@ -66,8 +66,8 @@ public class SongsRepositoryImpl implements SongsRepository {
     @Override
     public Observable<List<Song>> getSongsFromAlbum(String albumName) {
         Single<List<Song>> cachedQuery = songDao.getSongsByAlbum(albumName)
-                .first(new ArrayList<SongEntity>())
-                .map(entities -> mapEntitiesToDomain(entities));
+                .first(new ArrayList<>())
+                .map(this::mapEntitiesToDomain);
 
         return NetworkBoundResource.load(
                 () -> cachedQuery,
@@ -202,7 +202,7 @@ public class SongsRepositoryImpl implements SongsRepository {
             ));
         }
         if (entities.isEmpty()) {
-            return Single.just(new ArrayList<Song>());
+            return Single.just(new ArrayList<>());
         }
 
         return songDao.clearAlbum(albumName)
@@ -216,7 +216,7 @@ public class SongsRepositoryImpl implements SongsRepository {
         for (SongEntity entity : entities) {
             String karaokeUrl = resolveInstrumentalUrl(entity);
             if (karaokeUrl != null && karaokeUrl.startsWith("/")) {
-                karaokeUrl = "https://sensilence.vercel.app" + karaokeUrl;
+                karaokeUrl = SensilenceApiService.BASE_DOMAIN + karaokeUrl;
             }
             String youtubeVideoId = resolveYoutubeVideoId(entity.album, entity.trackNumber, entity.title);
             songs.add(new Song(
