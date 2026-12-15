@@ -40,6 +40,9 @@
     <string name="sensilence_sense_of_silence_songs">Songs from Sense.Of.Silence LP album</string>
     <string name="sensilence_singles_songs">Singles</string>
     <string name="videos_title">Videos</string>
+    <string name="photos_title">Photo Archive</string>
+    <string name="photo_archive">Archive Photo</string>
+    <string name="close">Close</string>
     <string name="content_description_videos_fab">Videos</string>
     <string name="error_no_internet">No internet connection</string>
     <string name="error_message_try_tomorrow">Then try tomorrow ;)</string>
