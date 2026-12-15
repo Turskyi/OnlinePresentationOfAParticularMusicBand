@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="6dp"
@@ -14,30 +13,11 @@
     app:strokeColor="#33FFFFFF"
     app:strokeWidth="1dp">
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/ivPhoto"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <ImageView
-            android:id="@+id/ivPhoto"
-            android:layout_width="match_parent"
-            android:layout_height="220dp"
-            android:adjustViewBounds="true"
-            android:contentDescription="@string/photo_archive"
-            android:scaleType="centerCrop" />
-
-        <TextView
-            android:id="@+id/tvCaption"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#E6000000"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:padding="10dp"
-            android:textColor="@android:color/white"
-            android:textSize="12sp"
-            tools:text="Студійна фотосесія" />
-
-    </LinearLayout>
+        android:layout_height="220dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/photo_archive"
+        android:scaleType="centerCrop" />
 </androidx.cardview.widget.CardView>

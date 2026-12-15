@@ -137,4 +137,6 @@
     <string name="lyrics_font_smaller">A−</string>
     <string name="lyrics_font_larger">A+</string>
     <string name="lyrics_karaoke">Karaoke</string>
+    <string name="previous_photo">Previous photo</string>
+    <string name="next_photo">Next photo</string>
 </resources>

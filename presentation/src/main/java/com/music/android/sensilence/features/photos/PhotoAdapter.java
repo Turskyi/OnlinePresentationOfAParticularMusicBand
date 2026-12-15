@@ -1,11 +1,11 @@
 package com.music.android.sensilence.features.photos;
 
+import android.annotation.SuppressLint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -24,10 +24,7 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
         this.callback = callback;
     }
 
-    public List<PhotoItem> getPhotos() {
-        return photos;
-    }
-
+    @SuppressLint("NotifyDataSetChanged")
     public void setPhotos(List<PhotoItem> newPhotos) {
         photos.clear();
         photos.addAll(newPhotos);
@@ -49,10 +46,6 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
     public void onBindViewHolder(@NonNull PhotoViewHolder holder, int position) {
         PhotoItem photo = photos.get(position);
 
-        boolean isUk = AppCompatDelegate.getApplicationLocales().toLanguageTags().contains("uk");
-        String caption = isUk ? photo.getCaptionUk() : photo.getCaptionEn();
-        holder.binding.tvCaption.setText(caption);
-
         Glide.with(holder.binding.ivPhoto)
                 .load(photo.getImageUrl())
                 .centerCrop()
@@ -67,7 +60,6 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
 
         holder.binding.getRoot().setOnClickListener(listener);
         holder.binding.ivPhoto.setOnClickListener(listener);
-        holder.binding.tvCaption.setOnClickListener(listener);
         holder.itemView.setOnClickListener(listener);
     }
 
@@ -80,10 +72,10 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
         void onPhotoClick(int position);
     }
 
-    static class PhotoViewHolder extends RecyclerView.ViewHolder {
+    public static class PhotoViewHolder extends RecyclerView.ViewHolder {
         final ItemPhotoBinding binding;
 
-        PhotoViewHolder(ItemPhotoBinding binding) {
+        public PhotoViewHolder(@NonNull ItemPhotoBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

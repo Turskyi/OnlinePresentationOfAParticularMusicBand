@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -95,10 +94,7 @@ public class PhotoDetailDialog extends DialogFragment {
 
     private void updatePhoto() {
         PhotoItem photo = photos.get(currentIndex);
-        boolean isUk = AppCompatDelegate.getApplicationLocales().toLanguageTags().contains("uk");
-        String caption = isUk ? photo.getCaptionUk() : photo.getCaptionEn();
 
-        binding.tvCaption.setText(caption);
         binding.tvCounter.setText((currentIndex + 1) + " / " + photos.size());
 
         Glide.with(binding.ivFullPhoto)

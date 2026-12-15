@@ -38,7 +38,7 @@
         android:id="@+id/ivFullPhoto"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@id/tvCaption"
+        android:layout_alignParentBottom="true"
         android:layout_below="@id/topBar"
         android:layout_centerInParent="true"
         android:contentDescription="@string/photo_archive"
@@ -52,7 +52,7 @@
         android:layout_alignParentStart="true"
         android:layout_centerVertical="true"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Previous photo"
+        android:contentDescription="@string/previous_photo"
         android:src="@drawable/ic_skip_previous" />
 
     <ImageButton
@@ -62,19 +62,8 @@
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Next photo"
+        android:contentDescription="@string/next_photo"
         android:src="@drawable/ic_skip_next" />
 
-    <!-- Bottom Caption -->
-    <TextView
-        android:id="@+id/tvCaption"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:background="#99000000"
-        android:gravity="center"
-        android:padding="12dp"
-        android:textColor="@android:color/white"
-        android:textSize="14sp" />
 
 </RelativeLayout>
