@@ -92,6 +92,14 @@
             android:theme="@style/AppTheme" />
 
         <activity
+            android:name="com.music.android.sensilence.features.photos.PhotosActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="true"
+            android:label="@string/photos_title"
+            android:parentActivityName="com.music.android.sensilence.features.home.MainActivity"
+            android:theme="@style/AppTheme" />
+
+        <activity
             android:name="com.music.android.sensilence.features.videos.SingleVideoActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"

@@ -41,6 +41,9 @@
     <string name="sensilence_sense_of_silence_songs">Пісні з альбому Відчуття.Тиші LP</string>
     <string name="sensilence_singles_songs">Сингли та бонус-треки</string>
     <string name="videos_title">Відео</string>
+    <string name="photos_title">Фотоархів</string>
+    <string name="photo_archive">Фото з архіву</string>
+    <string name="close">Закрити</string>
     <string name="content_description_videos_fab">Відео</string>
     <string name="error_no_internet">Немає інтернету</string>
     <string name="error_message_try_tomorrow">Тоді спробуйте завтра ;)</string>
