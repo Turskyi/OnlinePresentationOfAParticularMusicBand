@@ -194,10 +194,12 @@ public class PhotoDetailDialog extends DialogFragment {
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             PhotoItem photo = photos.get(position);
-            Glide.with(holder.binding.ivFullPhoto)
-                    .load(photo.getImageUrl())
-                    .fitCenter()
-                    .into(holder.binding.ivFullPhoto);
+            com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> requestBuilder = Glide.with(holder.binding.ivFullPhoto)
+                    .load(photo.getImageUrl());
+            if (photo.getImageUrl() != null && photo.getImageUrl().contains("band-lineup-outside.jpg")) {
+                requestBuilder = requestBuilder.error(R.drawable.band_lineup_outside);
+            }
+            requestBuilder.fitCenter().into(holder.binding.ivFullPhoto);
         }
 
         @Override

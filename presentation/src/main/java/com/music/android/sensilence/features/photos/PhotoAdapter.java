@@ -46,10 +46,12 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
     public void onBindViewHolder(@NonNull PhotoViewHolder holder, int position) {
         PhotoItem photo = photos.get(position);
 
-        Glide.with(holder.binding.ivPhoto)
-                .load(photo.getImageUrl())
-                .centerCrop()
-                .into(holder.binding.ivPhoto);
+        com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> requestBuilder = Glide.with(holder.binding.ivPhoto)
+                .load(photo.getImageUrl());
+        if (photo.getImageUrl() != null && photo.getImageUrl().contains("band-lineup-outside.jpg")) {
+            requestBuilder = requestBuilder.error(com.music.android.sensilence.R.drawable.band_lineup_outside);
+        }
+        requestBuilder.centerCrop().into(holder.binding.ivPhoto);
 
         View.OnClickListener listener = v -> {
             int adapterPos = holder.getAbsoluteAdapterPosition();
