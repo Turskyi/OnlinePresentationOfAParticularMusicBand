@@ -8,11 +8,11 @@ dagger = "2.61"
 espressoCore = "3.7.0"
 firebaseAnalytics = "24.0.0"
 firebaseAppdistributionGradle = "5.3.1"
-firebaseBom = "35.2.0"
-firebaseCrashlytics = "21.1.0"
+firebaseBom = "35.3.0"
+firebaseCrashlytics = "21.1.1"
 firebaseCrashlyticsGradle = "3.0.8"
-firebaseMessaging = "26.0.2"
-firebasePerf = "23.0.1"
+firebaseMessaging = "26.0.3"
+firebasePerf = "23.0.2"
 googleServices = "4.6.0"
 gradle = "9.5.3"
 hiltCompiler = "1.4.0"
@@ -75,6 +75,7 @@ okhttp-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-i
 
 glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
 glide-compiler = { group = "com.github.bumptech.glide", name = "compiler", version.ref = "glide" }
+glide-okhttp = { group = "com.github.bumptech.glide", name = "okhttp-integration", version.ref = "glide" }
 runner = { group = "androidx.test", name = "runner", version.ref = "test" }
 rxandroid = { group = "io.reactivex.rxjava3", name = "rxandroid", version.ref = "rxandroid" }
 rxjava = { group = "io.reactivex.rxjava3", name = "rxjava", version.ref = "rxjava" }

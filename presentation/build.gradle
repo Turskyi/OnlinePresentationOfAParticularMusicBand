@@ -133,6 +133,7 @@ dependencies {
 
     implementation libs.annotations
     implementation libs.glide
+    implementation libs.glide.okhttp
     annotationProcessor libs.glide.compiler
 
     /* Firebase Bill of Materials.
