@@ -51,15 +51,22 @@ public class Video implements Serializable {
                 + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1";
     }
 
+    // Suppress warning suggesting StandardCharsets.UTF_8 object because URLEncoder.encode(String, Charset)
+    // was introduced in API 33 (Android 13) and causes NoSuchMethodError on older Android devices (API < 33).
+    @SuppressWarnings("all")
     public String getEmbedUrl(String origin) {
         if (origin == null || origin.trim().isEmpty()) {
             return getEmbedUrl();
         }
-        String encodedOrigin = URLEncoder.encode(
-                origin.trim(),
-                StandardCharsets.UTF_8
-        );
-        return getEmbedUrl() + "&origin=" + encodedOrigin;
+        try {
+            String encodedOrigin = URLEncoder.encode(
+                    origin.trim(),
+                    StandardCharsets.UTF_8.name()
+            );
+            return getEmbedUrl() + "&origin=" + encodedOrigin;
+        } catch (UnsupportedEncodingException e) {
+            return getEmbedUrl() + "&origin=" + origin.trim();
+        }
     }
 
     public String getThumbnailUrl() {
