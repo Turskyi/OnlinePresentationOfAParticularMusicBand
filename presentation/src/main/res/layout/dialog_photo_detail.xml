@@ -33,16 +33,14 @@
             android:textColor="@android:color/white" />
     </LinearLayout>
 
-    <!-- Center Photo -->
-    <ImageView
-        android:id="@+id/ivFullPhoto"
+    <!-- Center Photo ViewPager -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPagerPhotos"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_alignParentBottom="true"
         android:layout_below="@id/topBar"
-        android:layout_centerInParent="true"
-        android:contentDescription="@string/photo_archive"
-        android:scaleType="fitCenter" />
+        android:layout_centerInParent="true" />
 
     <!-- Navigation Arrows -->
     <ImageButton
