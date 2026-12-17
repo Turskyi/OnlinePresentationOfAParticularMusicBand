@@ -1,5 +1,6 @@
 package com.music.android.sensilence.features.zigmundafraid;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
@@ -18,8 +19,10 @@ import androidx.media3.common.PlaybackException;
 
 import com.music.android.sensilence.R;
 import com.music.android.sensilence.common.SongAdapter;
-import com.music.android.sensilence.databinding.ActivitySongListBinding;
+import com.music.android.sensilence.databinding.FragmentZigmundAfraidBinding;
 import com.music.android.sensilence.features.senseofsilence.LyricsDialogFragment;
+import com.music.android.sensilence.features.videos.SingleVideoActivity;
+import com.music.android.sensilence.features.videos.VideosActivity;
 import com.music.android.sensilence.player.PlaybackController;
 
 import java.util.ArrayList;
@@ -28,6 +31,7 @@ import java.util.List;
 import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import io.github.turskyi.domain.entities.enums.Band;
 import io.github.turskyi.domain.entities.pojo.Song;
 
 /**
@@ -56,7 +60,7 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
 
     private ZigmundAfraidViewModel viewModel;
     private SongAdapter songAdapter;
-    private ActivitySongListBinding binding;
+    private FragmentZigmundAfraidBinding binding;
     @Inject
     PlaybackController playbackController;
 
@@ -66,7 +70,7 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
             ViewGroup container,
             Bundle savedInstanceState
     ) {
-        binding = ActivitySongListBinding.inflate(inflater, container, false);
+        binding = FragmentZigmundAfraidBinding.inflate(inflater, container, false);
         View view = binding.getRoot();
         setBackground();
         return view;
@@ -81,18 +85,39 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
         songAdapter = adapter;
         syncPlaybackState();
         songAdapter.setOnKaraokeClickListener(this::toggleKaraokeFromList);
-        binding.listView.setAdapter(adapter);
-
-        adapter.setOnLyricsClickListener((song, position) ->
-                LyricsDialogFragment.newInstance(song, new ArrayList<>(songs), position)
-                        .show(getChildFragmentManager(), LyricsDialogFragment.TAG)
+        songAdapter.setOnLyricsClickListener(this::openLyrics);
+        songAdapter.setOnPlayClickListener((song, position) ->
+                playbackController.playOrToggleSong(getActivity(), songs, position)
         );
+        songAdapter.setOnVideoClickListener(song -> {
+            if (song != null && song.hasVideo()) {
+                Intent intent = new Intent(getActivity(), SingleVideoActivity.class);
+                intent.putExtra(SingleVideoActivity.EXTRA_YOUTUBE_VIDEO_ID, song.getYoutubeVideoId());
+                intent.putExtra(SingleVideoActivity.EXTRA_TITLE, song.getNameOfTheSong());
+                startActivity(intent);
+            }
+        });
+        binding.listView.setAdapter(adapter);
 
         initObservers(adapter);
 
-        binding.listView.setOnItemClickListener((parent, itemView, position, id) ->
-                playbackController.playOrToggleSong(getActivity(), songs, position)
-        );
+        binding.listView.setOnItemClickListener((parent, itemView, position, id) -> {
+            if (position >= 0 && position < songs.size()) {
+                Song song = songs.get(position);
+                if (song.hasLyrics()) {
+                    openLyrics(song, position);
+                    playSongFromLyrics(song, songs, position);
+                } else {
+                    playbackController.playOrToggleSong(getActivity(), songs, position);
+                }
+            }
+        });
+
+        binding.fabVideos.setOnClickListener(v -> {
+            Intent videosIntent = new Intent(getActivity(), VideosActivity.class);
+            videosIntent.putExtra(VideosActivity.EXTRA_BAND, Band.ZIGMUND_AFRAID);
+            startActivity(videosIntent);
+        });
     }
 
     @Override
@@ -129,6 +154,16 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
         );
     }
 
+    private void openLyrics(Song song, int position) {
+        if (song == null || !song.hasLyrics()) {
+            return;
+        }
+        if (getChildFragmentManager().findFragmentByTag(LyricsDialogFragment.TAG) == null) {
+            LyricsDialogFragment.newInstance(song, new ArrayList<>(songs), position)
+                    .show(getChildFragmentManager(), LyricsDialogFragment.TAG);
+        }
+    }
+
     private void toggleKaraokeFromList(Song song) {
         int index = -1;
         for (int i = 0; i < songs.size(); i++) {
@@ -141,13 +176,19 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
             return;
         }
 
+        if (song.hasLyrics()) {
+            openLyrics(song, index);
+        }
+
         if (playbackController.hasPlayer()
                 && PlaybackController.isSameSong(playbackController.getCurrentSong(), song)) {
-            playbackController.toggleKaraoke(
-                    getActivity(),
-                    song,
-                    this::syncPlaybackState
-            );
+            if (!song.hasLyrics() || !playbackController.isKaraokeEnabled()) {
+                playbackController.toggleKaraoke(
+                        getActivity(),
+                        song,
+                        this::syncPlaybackState
+                );
+            }
             return;
         }
 
@@ -161,10 +202,10 @@ public class ZigmundAfraidFragment extends Fragment implements LyricsDialogFragm
 
     private void initObservers(SongAdapter adapter) {
         final Observer<List<Song>> songsObserver = albumSongs -> {
-            if (songs.isEmpty()) {
-                songs.addAll(albumSongs);
-            }
-            adapter.addAll(songs);
+            songs.clear();
+            songs.addAll(albumSongs);
+            adapter.clear();
+            adapter.addAll(albumSongs);
         };
         viewModel.getSongs().observe(getViewLifecycleOwner(), songsObserver);
 

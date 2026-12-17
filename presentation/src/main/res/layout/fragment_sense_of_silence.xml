@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -70,6 +71,7 @@
                 android:textSize="@dimen/text_size_album_name"
                 tools:ignore="ObsoleteLayoutParam" />
         </FrameLayout>
+
         <!-- Zombi album -->
         <FrameLayout
             android:layout_width="match_parent"
@@ -99,14 +101,45 @@
                 android:textColor="@android:color/black"
                 android:textSize="@dimen/text_size_album_name" />
         </FrameLayout>
+
+        <!-- Singles album -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/colorDark">
+
+            <ImageView
+                android:layout_width="fill_parent"
+                android:layout_height="@dimen/height_album_background"
+                android:alpha="@dimen/alpha_0_7"
+                android:contentDescription="@string/content_description_background"
+                android:scaleType="fitXY"
+                android:src="@drawable/ic_logo" />
+
+            <TextView
+                android:id="@+id/tv_singles"
+                style="@style/AlbumStyle"
+                android:layout_gravity="center_vertical"
+                android:background="?android:attr/selectableItemBackground"
+                android:gravity="center"
+                android:shadowColor="@android:color/black"
+                android:shadowDx="1"
+                android:shadowDy="1"
+                android:shadowRadius="2"
+                android:text="@string/album_singles"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/text_size_album_name" />
+        </FrameLayout>
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab_bonus"
+        android:id="@+id/fab_videos"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|start"
+        android:layout_gravity="bottom|end"
         android:layout_margin="@dimen/margin_fab"
-        android:contentDescription="@string/content_description_word" />
+        android:contentDescription="@string/content_description_videos_fab"
+        app:srcCompat="@drawable/ic_video_library" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

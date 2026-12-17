@@ -38,6 +38,7 @@ public class Song implements Serializable {
     private final String lyrics;
     private final String author;
     private final String sourceUrl;
+    private final String youtubeVideoId;
 
     public Song(String nameOfTheBand,
                 String album,
@@ -46,7 +47,7 @@ public class Song implements Serializable {
                 String imageResource,
                 String audioLink
     ) {
-        this(nameOfTheBand, album, songName, imageResourceId, imageResource, audioLink, null, null, null, null);
+        this(nameOfTheBand, album, songName, imageResourceId, imageResource, audioLink, null, null, null, null, null);
     }
 
     /**
@@ -66,7 +67,7 @@ public class Song implements Serializable {
                 String author,
                 String sourceUrl
     ) {
-        this(nameOfTheBand, album, songName, imageResourceId, imageResource, audioLink, lyrics, author, sourceUrl, null);
+        this(nameOfTheBand, album, songName, imageResourceId, imageResource, audioLink, lyrics, author, sourceUrl, null, null);
     }
 
     public Song(String nameOfTheBand,
@@ -80,6 +81,21 @@ public class Song implements Serializable {
                 String sourceUrl,
                 String instrumentalUrl
     ) {
+        this(nameOfTheBand, album, songName, imageResourceId, imageResource, audioLink, lyrics, author, sourceUrl, instrumentalUrl, null);
+    }
+
+    public Song(String nameOfTheBand,
+                String album,
+                String songName,
+                int imageResourceId,
+                String imageResource,
+                String audioLink,
+                String lyrics,
+                String author,
+                String sourceUrl,
+                String instrumentalUrl,
+                String youtubeVideoId
+    ) {
         this.songName = songName;
         this.nameOfTheBand = nameOfTheBand;
         this.album = album;
@@ -90,6 +106,7 @@ public class Song implements Serializable {
         this.lyrics = lyrics;
         this.author = author;
         this.sourceUrl = sourceUrl;
+        this.youtubeVideoId = youtubeVideoId;
     }
 
     /**
@@ -129,7 +146,11 @@ public class Song implements Serializable {
      * Returns whether there is an image for this song.
      */
     public boolean hasImage() {
-        return imageResourceId != NO_IMAGE_ID && !Objects.equals(imageResource, NO_IMAGE_LINK_PROVIDED);
+        return (imageResourceId != NO_IMAGE_ID
+                && imageResourceId > 0
+                && !Objects.equals(imageResource, NO_IMAGE_LINK_PROVIDED))
+                || (imageResource != null
+                && (imageResource.startsWith("https://") || imageResource.startsWith("http://")));
     }
 
     /**
@@ -154,6 +175,10 @@ public class Song implements Serializable {
         return lyrics;
     }
 
+    public boolean hasLyrics() {
+        return lyrics != null && !lyrics.trim().isEmpty();
+    }
+
     public String getAuthor() {
         return author;
     }
@@ -161,5 +186,13 @@ public class Song implements Serializable {
     @SuppressWarnings("unused")
     public String getSourceUrl() {
         return sourceUrl;
+    }
+
+    public String getYoutubeVideoId() {
+        return youtubeVideoId;
+    }
+
+    public boolean hasVideo() {
+        return youtubeVideoId != null && !youtubeVideoId.trim().isEmpty();
     }
 }

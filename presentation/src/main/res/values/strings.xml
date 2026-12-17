@@ -12,7 +12,7 @@
     <string name="album_zombi" tools:keep="@string/album_zombi">Зомбі</string>
     <string name="album_crime" tools:keep="@string/album_crime">Злочин</string>
     <string name="album_sense_of_silence" tools:keep="@string/album_sense_of_silence">Відчуття.Тиші LP</string>
-    <string name="album_bonus" translatable="false">Bonus Track</string>
+    <string name="album_singles">Singles</string>
 
     <!-- home-screen widget -->
     <string name="widget_name">Музика відчуття.тиші</string>
@@ -39,6 +39,12 @@
     <string name="sensilence_zombi_songs">Пісні з альбому Зомбі</string>
     <string name="sensilence_crime_songs">Пісні з альбому Злочин</string>
     <string name="sensilence_sense_of_silence_songs">Пісні з альбому Відчуття.Тиші LP</string>
+    <string name="sensilence_singles_songs">Сингли та бонус-треки</string>
+    <string name="videos_title">Відео</string>
+    <string name="photos_title">Фотоархів</string>
+    <string name="photo_archive">Фото з архіву</string>
+    <string name="close">Закрити</string>
+    <string name="content_description_videos_fab">Відео</string>
     <string name="error_no_internet">Немає інтернету</string>
     <string name="error_message_try_tomorrow">Тоді спробуйте завтра ;)</string>
 
@@ -132,4 +138,7 @@
     <string name="lyrics_font_smaller">A−</string>
     <string name="lyrics_font_larger">A+</string>
     <string name="lyrics_karaoke">Караоке</string>
+    <string name="previous_photo">Попереднє фото</string>
+    <string name="next_photo">Наступне фото</string>
+    <string name="photo_counter_format">%1$d / %2$d</string>
 </resources>

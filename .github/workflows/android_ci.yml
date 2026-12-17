@@ -30,7 +30,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run Unit Tests (Regression Tests)
-        run: ./gradlew test
+        run: |
+          # Maven Central occasionally rate-limits shared GitHub-hosted runner IPs.
+          # Retry transient dependency-download failures with increasing backoff.
+          for attempt in 1 2 3 4 5; do
+            ./gradlew --no-daemon test && exit 0
+            if [ "$attempt" -eq 5 ]; then
+              exit 1
+            fi
+            sleep "$((attempt * 45))"
+          done
 
   build:
     needs: test
@@ -69,12 +78,12 @@ jobs:
         run: |
           # Maven Central occasionally rate-limits shared GitHub-hosted runner IPs.
           # Retry transient dependency-download failures with increasing backoff.
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4 5; do
             ./gradlew --no-daemon assembleRelease && exit 0
-            if [ "$attempt" -eq 3 ]; then
+            if [ "$attempt" -eq 5 ]; then
               exit 1
             fi
-            sleep "$((attempt * 20))"
+            sleep "$((attempt * 45))"
           done
 
       - name: upload artifact to Firebase App Distribution

@@ -7,13 +7,13 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
+import com.bumptech.glide.Glide;
 import com.music.android.sensilence.R;
 import com.music.android.sensilence.databinding.ItemListBinding;
 import com.music.android.sensilence.player.PlaybackController;
@@ -27,6 +27,8 @@ public class SongAdapter extends ArrayAdapter<Song> {
     private final int colorResourceId;
     private OnLyricsClickListener lyricsClickListener;
     private OnKaraokeClickListener karaokeClickListener;
+    private OnPlayClickListener playClickListener;
+    private OnVideoClickListener videoClickListener;
     @Nullable
     private Song currentPlaybackSong;
     private boolean isPlaying;
@@ -51,6 +53,14 @@ public class SongAdapter extends ArrayAdapter<Song> {
 
     public void setOnKaraokeClickListener(OnKaraokeClickListener listener) {
         karaokeClickListener = listener;
+    }
+
+    public void setOnPlayClickListener(OnPlayClickListener listener) {
+        playClickListener = listener;
+    }
+
+    public void setOnVideoClickListener(OnVideoClickListener listener) {
+        videoClickListener = listener;
     }
 
     public void setPlaybackState(
@@ -105,11 +115,19 @@ public class SongAdapter extends ArrayAdapter<Song> {
         defaultTextView.setText(currentSong.getNameOfTheSong());
         // Find the ImageView in the list_item.xml layout with the ID image.
         ImageView imageView = listItemView.findViewById(R.id.image_view);
+        Glide.with(imageView).clear(imageView);
         if (currentSong.hasImage()) {
-            // Set the ImageView to the image resource specified in the current
-            // `Song`.
             imageView.setVisibility(View.VISIBLE);
-            imageView.setImageResource(currentSong.getImageResourceId());
+            if (currentSong.getImageResourceId() > 0) {
+                imageView.setImageResource(currentSong.getImageResourceId());
+            } else {
+                Glide.with(imageView)
+                        .load(currentSong.getImageResource())
+                        .centerCrop()
+                        .placeholder(R.drawable.ic_logo)
+                        .error(R.drawable.ic_logo)
+                        .into(imageView);
+            }
         } else {
             imageView.setVisibility(View.GONE);
         }
@@ -129,9 +147,14 @@ public class SongAdapter extends ArrayAdapter<Song> {
                             : R.drawable.ic_play_arrow
             );
         }
+        playButton.setOnClickListener(v -> {
+            if (playClickListener != null) {
+                playClickListener.onPlayClick(currentSong, position);
+            }
+        });
 
         ImageView lyricsButton = listItemView.findViewById(R.id.iv_btn_lyrics);
-        if (currentSong.getLyrics() != null && !currentSong.getLyrics().isEmpty()) {
+        if (currentSong.hasLyrics()) {
             lyricsButton.setVisibility(View.VISIBLE);
             lyricsButton.setOnClickListener(v -> {
                 if (lyricsClickListener != null) {
@@ -159,15 +182,34 @@ public class SongAdapter extends ArrayAdapter<Song> {
             karaokeButton.setVisibility(View.GONE);
             karaokeButton.setOnClickListener(null);
         }
-        View textContainer = listItemView.findViewById(R.id.text_container);
-        if (textContainer.getLayoutParams() instanceof android.widget.RelativeLayout.LayoutParams) {
-            RelativeLayout.LayoutParams textParams = getParams(
-                    textContainer,
-                    lyricsButton,
-                    karaokeButton
-            );
-            textContainer.setLayoutParams(textParams);
+
+        ImageView videoButton = listItemView.findViewById(R.id.iv_btn_video);
+        if (currentSong.hasVideo()) {
+            videoButton.setVisibility(View.VISIBLE);
+            videoButton.setOnClickListener(v -> {
+                if (videoClickListener != null) {
+                    videoClickListener.onVideoClick(currentSong);
+                }
+            });
+        } else {
+            videoButton.setVisibility(View.GONE);
+            videoButton.setOnClickListener(null);
         }
+
+        View textContainer = listItemView.findViewById(R.id.text_container);
+        android.widget.RelativeLayout.LayoutParams textParams = (android.widget.RelativeLayout.LayoutParams) textContainer.getLayoutParams();
+        textParams.removeRule(android.widget.RelativeLayout.START_OF);
+        if (currentSong.hasVideo()) {
+            textParams.addRule(android.widget.RelativeLayout.START_OF, R.id.iv_btn_video);
+        } else if (currentSong.hasLyrics()) {
+            textParams.addRule(android.widget.RelativeLayout.START_OF, R.id.iv_btn_lyrics);
+        } else if (currentSong.hasInstrumental()) {
+            textParams.addRule(android.widget.RelativeLayout.START_OF, R.id.iv_btn_karaoke);
+        } else {
+            textParams.addRule(android.widget.RelativeLayout.START_OF, R.id.iv_btn_play);
+        }
+        textParams.rightMargin = getContext().getResources().getDimensionPixelSize(R.dimen.margin_end_play_btn);
+        textContainer.setLayoutParams(textParams);
 
         // Set the theme color for the list item
         // Find the color that the resource ID maps to
@@ -179,31 +221,19 @@ public class SongAdapter extends ArrayAdapter<Song> {
         return listItemView;
     }
 
-    @NonNull
-    private RelativeLayout.LayoutParams getParams(
-            View textContainer,
-            ImageView lyricsButton,
-            ImageView karaokeButton
-    ) {
-        RelativeLayout.LayoutParams textParams =
-                (RelativeLayout.LayoutParams) textContainer.getLayoutParams();
-        float density = getContext().getResources().getDisplayMetrics().density;
-        int reservedWidth = (int) ((16f + 24f) * density);
-        if (lyricsButton.getVisibility() == View.VISIBLE) {
-            reservedWidth += (int) (32f * density);
-        }
-        if (karaokeButton.getVisibility() == View.VISIBLE) {
-            reservedWidth += (int) (32f * density);
-        }
-        textParams.setMarginEnd(reservedWidth);
-        return textParams;
-    }
-
     public interface OnLyricsClickListener {
         void onLyricsClick(Song song, int position);
     }
 
     public interface OnKaraokeClickListener {
         void onKaraokeClick(Song song);
+    }
+
+    public interface OnPlayClickListener {
+        void onPlayClick(Song song, int position);
+    }
+
+    public interface OnVideoClickListener {
+        void onVideoClick(Song song);
     }
 }

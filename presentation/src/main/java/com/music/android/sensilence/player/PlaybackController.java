@@ -432,6 +432,14 @@ public class PlaybackController {
         return isControllerPlaying(mediaController);
     }
 
+    public void pause() {
+        MediaController controller = mediaController;
+        if (controller != null && controller.isConnected() && isControllerPlaying(controller)) {
+            controller.pause();
+            notifyPlaybackStateChanged();
+        }
+    }
+
     public boolean isBuffering() {
         MediaController controller = mediaController;
         return controller != null

@@ -4,6 +4,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -22,6 +23,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import com.music.android.sensilence.BuildConfig;
 import com.music.android.sensilence.R;
 import com.music.android.sensilence.databinding.ActivityMainBinding;
+import com.music.android.sensilence.features.photos.PhotosActivity;
 import com.music.android.sensilence.features.widget.AlbumDiscoveryWidgetProvider;
 import com.music.android.sensilence.features.widget.LyricQuoteWidgetProvider;
 
@@ -118,6 +120,10 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_photos) {
+            startActivity(new Intent(this, PhotosActivity.class));
+            return true;
+        }
         if (item.getItemId() == R.id.action_language) {
             showLanguageDialog();
             return true;

@@ -42,4 +42,18 @@ public class SongTest {
 
         assertFalse(song.hasImage());
     }
+
+    @Test
+    public void testSongWithRemoteImage() {
+        Song song = new Song(
+                "Sense of Silence",
+                "Відчуття.Тиші LP",
+                "Зима",
+                -1,
+                "https://example.com/cover.jpg",
+                "audio_link"
+        );
+
+        assertTrue(song.hasImage());
+    }
 }
