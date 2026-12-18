@@ -28,8 +28,6 @@ import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.Single;
 
 public class SongsRepositoryImpl implements SongsRepository {
-    public static final String KARAOKE_BASE_URL =
-            "https://raw.githubusercontent.com/Turskyi/sensilence/main/public/audio/karaoke/";
     private static final String ZOMBI_INSTRUMENTAL_URL =
             "https://dl.dropboxusercontent.com/s/pn3bdn4erq4u1xs/vidchuttia_tyshi_zombi_instrumental.mp3?dl=1";
 
@@ -237,7 +235,7 @@ public class SongsRepositoryImpl implements SongsRepository {
     }
 
     private static String karaokeUrl(Context ctx, int fileNameResId) {
-        return KARAOKE_BASE_URL + ctx.getString(fileNameResId).trim();
+        return ctx.getString(fileNameResId).trim();
     }
 
     private List<Song> fetchSongsForAlbum(String albumName) {

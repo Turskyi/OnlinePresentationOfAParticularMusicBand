@@ -163,29 +163,73 @@
         https://dl.dropboxusercontent.com/s/5960o0g06ejai9m/zigmund_afraid_pleasure_was_mine.mp3?dl=1
     </string>
 
-    <!-- karaoke instrumental filenames (relative to KARAOKE_BASE_URL) -->
-    <string name="karaoke_abroad" translatable="false">abroad-instrumental.mp3</string>
-    <string name="karaoke_to_astarta" translatable="false">do-astarty-instrumental.mp3</string>
-    <string name="karaoke_angelscream" translatable="false">angelscream-instrumental.mp3</string>
-    <string name="karaoke_did_not_want" translatable="false">ne-khotiv-instrumental.mp3</string>
-    <string name="karaoke_crime" translatable="false">zlochin-instrumental.mp3</string>
-    <string name="karaoke_whisper" translatable="false">shepit-instrumental.mp3</string>
-    <string name="karaoke_winter" translatable="false">zima-instrumental.mp3</string>
-    <string name="karaoke_noli_respicere" translatable="false">noli-respicere-instrumental.mp3</string>
-    <string name="karaoke_last_time" translatable="false">vostannye-instrumental.mp3</string>
-    <string name="karaoke_taste_of_my_oblivion" translatable="false">smak-mogo-zabuttya-instrumental.mp3</string>
-    <string name="karaoke_rays" translatable="false">promeni-instrumental.mp3</string>
-    <string name="karaoke_abyss" translatable="false">bezodnya-instrumental.mp3</string>
-    <string name="karaoke_not_the_end" translatable="false">ne-kraj-instrumental.mp3</string>
-    <string name="karaoke_fear_again" translatable="false">znovu-strakh-instrumental.mp3</string>
-    <string name="karaoke_in_half" translatable="false">navpil-instrumental.mp3</string>
-    <string name="karaoke_wrist" translatable="false">zapyastya-instrumental.mp3</string>
-    <string name="karaoke_falling" translatable="false">padayu-instrumental.mp3</string>
-    <string name="karaoke_in_the_spring" translatable="false">navesni-instrumental.mp3</string>
-    <string name="karaoke_alesia" translatable="false">alesya-instrumental.mp3</string>
-    <string name="karaoke_fly_away" translatable="false">vidlitay-demo-instrumental.mp3</string>
-    <string name="karaoke_hate_number" translatable="false">chyslo-nenavysti-instrumental.mp3</string>
-    <string name="karaoke_pleasure_was_mine" translatable="false">pleasure-was-mine-instrumental.mp3</string>
+    <!-- karaoke instrumental URLs -->
+    <string name="karaoke_abroad" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/51tz17ijxx1r0mf60qs5y/abroad-instrumental.mp3?rlkey=mpu6pn596p3una7a26ekvie86&amp;st=ft6mb9kx&amp;raw=1
+    </string>
+    <string name="karaoke_to_astarta" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/p06cbvojhkktl4mpmtvv0/do-astarty-instrumental.mp3?rlkey=isuxhhtlxf4hoab6sdn8pbr49&amp;st=80skbl2q&amp;raw=1
+    </string>
+    <string name="karaoke_angelscream" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/xd4qpoo01ruvjpvbslb23/angelscream-instrumental.mp3?rlkey=o0b24e8wl3dntxs1crwytxqd7&amp;st=4d3ftr67&amp;raw=1
+    </string>
+    <string name="karaoke_did_not_want" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/0prbgjnwko59noza0d8wh/ne-khotiv-instrumental.mp3?rlkey=u4w6doiebvaaob77gm0g7sm4p&amp;st=jfipxbke&amp;raw=1
+    </string>
+    <string name="karaoke_crime" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/1nwsf0x2y5ycz38i7s8jn/zlochin-instrumental.mp3?rlkey=gmrg7gqgpbui2gn8e4ih2stie&amp;st=sef9zk78&amp;raw=1
+    </string>
+    <string name="karaoke_whisper" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/thwy4mowxzabspuvq0l7r/shepit-instrumental.mp3?rlkey=psxp98w2py7hi2x2qwopcbd75&amp;st=pfe0stn4&amp;raw=1
+    </string>
+    <string name="karaoke_winter" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/euliunjj8jq8yk5m3km6r/zima-instrumental.mp3?rlkey=02qaic58nvwya0qhun396yz7a&amp;st=bza11jfz&amp;raw=1
+    </string>
+    <string name="karaoke_noli_respicere" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/xi2f1gmkomlyc1m59ljsi/noli-respicere-instrumental.mp3?rlkey=8yl477j1lu4g3zt9me4cjv5en&amp;st=n9sf8z3z&amp;raw=1
+    </string>
+    <string name="karaoke_last_time" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/u0oz4kos3nxoxq5odlcq5/vostannye-instrumental.mp3?rlkey=2xr504yf58gwmjm61z0gyyl6o&amp;st=flaj43o2&amp;raw=1
+    </string>
+    <string name="karaoke_taste_of_my_oblivion" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/ffprxzqedho8sw4nmykr2/smak-mogo-zabuttya-instrumental.mp3?rlkey=2946jzrgfirei37nm4ziolmv0&amp;st=yb7spjql&amp;raw=1
+    </string>
+    <string name="karaoke_rays" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/m1pfhbj5d9sa7cb7hlmb0/promeni-instrumental.mp3?rlkey=2usoa2uch57197gjjxeo337at&amp;st=ssb9krxq&amp;raw=1
+    </string>
+    <string name="karaoke_abyss" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/049jysojnhqdfmfzme004/bezodnya-instrumental.mp3?rlkey=nyx1fsncxnhbok47xv20megxt&amp;st=kp53mwn0&amp;raw=1
+    </string>
+    <string name="karaoke_not_the_end" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/4cmmdixmug3wynex4d69y/ne-kraj-instrumental.mp3?rlkey=pqq4ox78e6yjtqkk9k4flrqaj&amp;st=nes1z6d8&amp;raw=1
+    </string>
+    <string name="karaoke_fear_again" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/xaqk1s34gw0t151whfm8s/znovu-strakh-instrumental.mp3?rlkey=ybii7mbqj9p3im5ymzthlhw1i&amp;st=yz3d9hke&amp;raw=1
+    </string>
+    <string name="karaoke_in_half" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/e1dbm0frvjjvxp9nym9u1/navpil-instrumental.mp3?rlkey=x3hou4w3ndhfp6yelul66dtx1&amp;st=v7setw7k&amp;raw=1
+    </string>
+    <string name="karaoke_wrist" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/d0w70g2t1gppux6w4rn6t/zapyastya-instrumental.mp3?rlkey=edmmhpg7h50bf2y8g9e7ttyx5&amp;st=vq9a1vdj&amp;raw=1
+    </string>
+    <string name="karaoke_falling" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/4b6p7kol52wz02dja04f0/padayu-instrumental.mp3?rlkey=9li9bix7rdbf3dpimk5eqqm70&amp;st=icr9ojmm&amp;raw=1
+    </string>
+    <string name="karaoke_in_the_spring" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/xya7924x5ljnubekbdwic/navesni-instrumental.mp3?rlkey=fek34l64hnf1040cicxhqsvsn&amp;st=07aynn81&amp;raw=1
+    </string>
+    <string name="karaoke_alesia" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/ijet03emf26g06phafmz7/alesya-instrumental.mp3?rlkey=acxooaut7qsis4xfysb4cl8s8&amp;st=1zuq3o3z&amp;raw=1
+    </string>
+    <string name="karaoke_fly_away" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/azj03sf419a09v9xsuvsm/vidlitay-demo-instrumental.mp3?rlkey=eggzyf9wcnowx6nnyhewqtj7t&amp;st=ik8091ki&amp;raw=1
+    </string>
+    <string name="karaoke_hate_number" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/3ty0w4axhd9dzpek51f26/chyslo-nenavysti-instrumental.mp3?rlkey=kx8u6w1sjymgkrr8lkdqeqtvw&amp;st=fg5kfmpq&amp;raw=1
+    </string>
+    <string name="karaoke_pleasure_was_mine" translatable="false">
+        https://dl.dropboxusercontent.com/scl/fi/50maqv52540uz2xnybesj/pleasure-was-mine-instrumental.mp3?rlkey=j58cycu5yme9amldi7sq7i7wg&amp;st=wnbtclen&amp;raw=1
+    </string>
 
     <!-- links to image resources -->
     <string name="image_vt_dnb" translatable="false">
