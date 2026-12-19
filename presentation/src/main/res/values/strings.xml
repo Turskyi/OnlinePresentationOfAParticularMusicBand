@@ -141,4 +141,25 @@
     <string name="previous_photo">Попереднє фото</string>
     <string name="next_photo">Наступне фото</string>
     <string name="photo_counter_format">%1$d / %2$d</string>
+
+    <!-- About screen -->
+    <string name="about_band">Про гурт</string>
+    <string name="about_band_name">Відчуття.Тиші</string>
+    <string name="about_band_description">«Відчуття.Тиші» - український гурт, створений 10 вересня 2004 року в Запоріжжі.</string>
+    <string name="about_section_websites">Вебсайти</string>
+    <string name="about_official_website">Офіційний сайт гурту</string>
+    <string name="about_official_website_domain" translatable="false">sensilence.com</string>
+    <string name="about_lyrics_archive">Тексти пісень і караоке</string>
+    <string name="about_lyrics_archive_domain" translatable="false">vidchuttiatyshi.com</string>
+    <string name="about_section_platforms">Офіційні платформи</string>
+    <string name="platform_youtube" translatable="false">YouTube</string>
+    <string name="platform_instagram" translatable="false">Instagram</string>
+    <string name="platform_facebook" translatable="false">Facebook</string>
+    <string name="platform_apple_music" translatable="false">Apple Music</string>
+    <string name="platform_bandcamp" translatable="false">Bandcamp</string>
+    <string name="about_section_credits">Творці</string>
+    <string name="about_credits_lyrics">Слова: Євген Довгий</string>
+    <string name="about_credits_app">Додаток: Дмитро Турський</string>
+    <string name="about_app_version">Версія %1$s</string>
+    <string name="about_privacy_policy">Політика конфіденційності</string>
 </resources>

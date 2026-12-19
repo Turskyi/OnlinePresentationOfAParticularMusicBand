@@ -23,6 +23,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import com.music.android.sensilence.BuildConfig;
 import com.music.android.sensilence.R;
 import com.music.android.sensilence.databinding.ActivityMainBinding;
+import com.music.android.sensilence.features.about.AboutActivity;
 import com.music.android.sensilence.features.photos.PhotosActivity;
 import com.music.android.sensilence.features.widget.AlbumDiscoveryWidgetProvider;
 import com.music.android.sensilence.features.widget.LyricQuoteWidgetProvider;
@@ -47,6 +48,9 @@ public class MainActivity extends AppCompatActivity {
         setContentView(view);
 
         setSupportActionBar(binding.toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayShowTitleEnabled(false);
+        }
         binding.tvAppVersion.setText(getString(R.string.version_prefix, BuildConfig.VERSION_NAME));
         binding.tvAppVersion.setOnClickListener(v ->
                 Toast.makeText(
@@ -130,6 +134,10 @@ public class MainActivity extends AppCompatActivity {
         }
         if (item.getItemId() == R.id.action_pin_widget) {
             requestWidgetPin();
+            return true;
+        }
+        if (item.getItemId() == R.id.action_about) {
+            startActivity(new Intent(this, AboutActivity.class));
             return true;
         }
         return super.onOptionsItemSelected(item);

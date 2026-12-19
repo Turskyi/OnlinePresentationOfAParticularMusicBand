@@ -16,4 +16,9 @@
         android:icon="@drawable/ic_widget_add"
         android:title="@string/pin_widget"
         app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_about"
+        android:icon="@drawable/ic_info"
+        android:title="@string/about_band"
+        app:showAsAction="ifRoom" />
 </menu>

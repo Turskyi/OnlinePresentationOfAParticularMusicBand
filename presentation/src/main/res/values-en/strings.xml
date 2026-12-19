@@ -140,4 +140,25 @@
     <string name="previous_photo">Previous photo</string>
     <string name="next_photo">Next photo</string>
     <string name="photo_counter_format">%1$d / %2$d</string>
+
+    <!-- About screen -->
+    <string name="about_band">About</string>
+    <string name="about_band_name">Vidchuttia.Tyshi</string>
+    <string name="about_band_description">Vidchuttia.Tyshi (Sense.Of.Silence) is a Ukrainian band formed on 10 September 2004 in Zaporizhzhia.</string>
+    <string name="about_section_websites">Websites</string>
+    <string name="about_official_website">Official band website</string>
+    <string name="about_official_website_domain" translatable="false">sensilence.com</string>
+    <string name="about_lyrics_archive">Lyrics and karaoke archive</string>
+    <string name="about_lyrics_archive_domain" translatable="false">vidchuttiatyshi.com</string>
+    <string name="about_section_platforms">Official platforms</string>
+    <string name="platform_youtube" translatable="false">YouTube</string>
+    <string name="platform_instagram" translatable="false">Instagram</string>
+    <string name="platform_facebook" translatable="false">Facebook</string>
+    <string name="platform_apple_music" translatable="false">Apple Music</string>
+    <string name="platform_bandcamp" translatable="false">Bandcamp</string>
+    <string name="about_section_credits">Credits</string>
+    <string name="about_credits_lyrics">Lyrics by Yevhen Dovhyi</string>
+    <string name="about_credits_app">App by Dmytro Turskyi</string>
+    <string name="about_app_version">Version %1$s</string>
+    <string name="about_privacy_policy">Privacy Policy</string>
 </resources>
